@@ -6,6 +6,15 @@ categories: [bayesian]
 keywords: [Metropolis–Hastings, MCMC, Bayesian inference, heart-rate recovery, posterior uncertainty]
 ---
 
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+Probability theory is nothing but common sense reduced to calculation.
+:::
+::: {.dd-epi-src}
+Pierre-Simon Laplace, *Essai philosophique sur les probabilités*, 1814 (translation mine)
+:::
+::::
+
 ```{r}
 #| label: setup
 #| include: false
@@ -323,3 +332,12 @@ Ignoring this makes the intervals too optimistic. The remedy is to model
 the noise as a stochastic process with temporal correlation, and the
 simplest of them all is the
 [Ornstein–Uhlenbeck process](../ornstein-uhlenbeck/index.qmd).
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+The algorithm in this post is older than most of the computers that run it. It was published in 1953 by Nicholas Metropolis, Arianna and Marshall Rosenbluth, and Augusta and Edward Teller [@metropolis1953], to compute how interacting particles behave on MANIAC, the machine at Los Alamos. W. K. Hastings generalised it in 1970 [@hastings1970], and for decades it stayed a tool of physicists. Statisticians took it up widely only around 1990, once computers were cheap enough to run chains of thousands of steps on a desk. Laplace's remark above is about probability in general; the method is what lets common sense become calculation when the sums cannot be done by hand.
+::::
+

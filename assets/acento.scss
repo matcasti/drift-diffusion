@@ -611,6 +611,74 @@ main.content:has(.dd-jfront, .dd-jline) > section:first-of-type > h2 + p {
   color: var(--ink);
 }
 
+// --- Epígrafe histórico y nota «A little history» ---------------------------
+.dd-epigraph {
+  max-width: 34rem;
+  margin: 0.2rem auto 2.6rem;
+  text-align: center;
+  p {
+    margin: 0;
+    text-align: center;
+    hyphens: none;
+  }
+  .dd-epi-q {
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 1.12rem;
+    line-height: 1.5;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  .dd-epi-src {
+    margin-top: 0.6rem;
+    font-family: var(--caps);
+    font-size: 0.84rem;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+    color: var(--muted);
+    p::before {
+      content: "\2014\00a0";
+      color: var(--accent);
+    }
+  }
+}
+.dd-history {
+  margin: 2.6rem 0 0;
+  padding: 0.9rem 0 0.2rem;
+  border-top: 3px double var(--rule);
+  font-size: 0.97rem;
+  line-height: 1.6;
+  .dd-history-h {
+    margin: 0 0 0.5rem;
+    font-family: var(--caps);
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    text-transform: lowercase;
+    color: var(--accent);
+    text-align: left;
+  }
+  p {
+    margin: 0 0 0.7rem;
+  }
+  ul {
+    list-style: none;
+    margin: 0 0 0.9rem;
+    padding: 0;
+    li {
+      margin: 0 0 0.35rem;
+      padding-left: 1.1rem;
+      text-indent: -1.1rem;
+      line-height: 1.5;
+      &::before {
+        content: "\00b7\00a0";
+        color: var(--accent);
+        margin-right: 0.45rem;
+        font-weight: bold;
+      }
+    }
+  }
+}
+
 // --- Series de entradas: línea superior y navegación inferior --------------------
 .dd-series-top {
   margin: -0.4rem 0 2.2rem;
@@ -640,6 +708,15 @@ main.content:has(.dd-jfront, .dd-jline) > section:first-of-type > h2 + p {
   margin: 3.2rem 0 0;
   padding-top: 1.1rem;
   border-top: 3px double var(--rule);
+  > p {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    hyphens: none;
+  }
   a {
     display: block;
     max-width: 48%;

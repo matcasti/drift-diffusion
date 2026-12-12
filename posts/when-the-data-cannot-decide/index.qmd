@@ -1,7 +1,7 @@
 ---
 title: "When the data cannot decide"
 description: "The same heartbeats can be explained by different pairs of drives. Why, when this happens even in principle, how it shows up in practice, and the guard rails SPARK adds to get a single answer, at a cost."
-date: 2026-12-12
+date: 2026-12-03
 categories: [spark-state series, heart rate variability]
 keywords: [identifiability, priors, likelihood ridge, spectral anchor, regularisation]
 article-type: "Series · Part 4 of 7"
@@ -13,6 +13,15 @@ code-summary: "Show the R code"
 ::: {.dd-series-top}
 Part 4 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
 :::
+
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+With four parameters I can fit an elephant, and with five I can make him wiggle his trunk.
+:::
+::: {.dd-epi-src}
+John von Neumann, as recalled by Enrico Fermi to Freeman Dyson, 1953 [@dyson2004]
+:::
+::::
 
 ```{r}
 #| label: setup
@@ -209,6 +218,14 @@ practice the fit has a flat valley of near-equal answers, so SPARK adds
 physiological guard rails (time scales, ordering, a spectral anchor) that yield
 a single answer. This is useful, and it is conditional on those assumptions.
 :::
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+Worrying about whether data can pin down a model is old. In 1902 Jacques Hadamard called a problem *well-posed* when a solution exists, is unique, and changes little when the data change a little; the rest he thought of as trouble. In 1970 Richard Bellman and Karl Åström gave the question for dynamic models its name, *structural identifiability*: could the parameters be recovered even from perfect, noiseless data [@bellman1970]? The elephant in the epigraph is the practical cousin of that question. A flexible enough model fits anything, and that is why SPARK needs the guard rails described above.
+::::
 
 ::: {.dd-series-nav}
 [[← Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-prev}

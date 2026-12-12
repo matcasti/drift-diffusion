@@ -1,7 +1,7 @@
 ---
 title: "The heart is not a metronome"
 description: "A beat every 0.8 seconds? Not quite. Why the time between heartbeats keeps changing, what two nerves have to do with it, and why one summary number cannot capture the pattern."
-date: 2026-12-12
+date: 2026-11-16
 categories: [spark-state series, heart rate variability]
 keywords: [heart rate variability, RR interval, autonomic nervous system, vagal, sympathetic]
 article-type: "Series · Part 1 of 7"
@@ -13,6 +13,15 @@ code-summary: "Show the R code"
 ::: {.dd-series-top}
 Part 1 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
 :::
+
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+The heart has its reasons, which reason does not know.
+:::
+::: {.dd-epi-src}
+Blaise Pascal, *Pensées*, 1670 (translation by W. F. Trotter)
+:::
+::::
 
 ```{r}
 #| label: setup
@@ -161,6 +170,14 @@ The heart's rhythm is steered by a fast brake and a slow accelerator that we
 cannot see directly. Common HRV numbers say how much the rhythm varies, but
 not how it moves. The rest of the series is about recovering the movement.
 :::
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+Physicians have known for centuries that the pulse is not regular. In 1733 the clergyman Stephen Hales measured the blood pressure of a horse and noticed that it moved with the animal's breathing [@hales1733]. In 1847 Carl Ludwig recorded the same thing in a dog: the heart speeds up as it breathes in [@ludwig1847]. In 1963 Edward Hon and Sheldon Lee found that, in a distressed fetus, the beat-to-beat variation changes *before* the average rate does [@hon1963]. That is when variability stopped being a curiosity and became a clinical signal. Power spectra later separated its rhythms [@Akselrod1981], and in 1996 a task force standardised how to measure it [@taskforce1996heart].
+::::
 
 ::: {.dd-series-nav}
 [[Next · Part 2]{.dd-series-lbl}[Two hands on one pacemaker →]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-next}

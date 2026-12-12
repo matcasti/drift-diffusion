@@ -6,6 +6,15 @@ categories: [neuro-immuno-physiology, stochastic processes]
 keywords: [inflammatory reflex, vagus nerve, feedback control, stochastic dynamics, cytokines]
 ---
 
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+The constancy of the internal environment is the condition for a free and independent life.
+:::
+::: {.dd-epi-src}
+Claude Bernard, *Leçons sur les phénomènes de la vie*, 1878 (standard English rendering)
+:::
+::::
+
 ```{r}
 #| label: setup
 #| include: false
@@ -302,3 +311,12 @@ That last point defines the next problem: estimating the parameters of
 state-space models, which is where the
 [Bayesian methods](../metropolis-recovery/index.qmd) and the stochastic
 processes of the previous posts meet.
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+From the 1850s Claude Bernard argued that the cells of the body live in an "internal environment" whose constancy makes independent life possible [@bernard1878]. In 1929 Walter Cannon gave that constancy a name: homeostasis [@cannon1929]. For a long time the immune system was thought to sit outside the reach of nervous reflexes. That changed around the year 2000, when stimulating the vagus nerve was shown to dampen the inflammatory response in rats [@borovikova2000], and in 2002 Kevin Tracey named the circuit the *inflammatory reflex* [@tracey2002]. The model in this post is a very small cartoon of that idea.
+::::
+

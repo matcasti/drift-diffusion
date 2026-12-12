@@ -6,6 +6,15 @@ categories: [stochastic processes]
 keywords: [stochastic differential equations, Ornstein–Uhlenbeck, mean reversion, Euler–Maruyama, parameter estimation]
 ---
 
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+All the rivers run into the sea; yet the sea is not full; unto the place from whence the rivers come, thither they return again.
+:::
+::: {.dd-epi-src}
+Ecclesiastes 1:7, King James Version
+:::
+::::
+
 ```{r}
 #| label: setup
 #| include: false
@@ -290,3 +299,12 @@ model adds to a descriptive statistic.
 In the [next post](../inflammatory-reflex/index.qmd) we use this process as
 one piece of a larger model: an Ornstein–Uhlenbeck vagal tone whose mean
 $\mu$ is no longer constant, because the immune system moves it.
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+In 1827 the botanist Robert Brown watched pollen grains jitter in water and could not say what moved them [@brown1828]. Einstein supplied the explanation in 1905: unseen molecules kicking the grain from every side [@einstein1905]. In that picture a grain can wander off without limit. Twenty-five years later Leonard Ornstein and George Uhlenbeck asked about the *velocity* of such a particle, which cannot grow without bound because friction pulls it back, and arrived at the process in this post [@uhlenbeck1930]. The same mathematics, noise plus a pull towards a mean, now describes neurons, interest rates and the autonomic drives of the heart.
+::::
+

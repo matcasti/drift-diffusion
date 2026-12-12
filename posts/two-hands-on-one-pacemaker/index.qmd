@@ -1,7 +1,7 @@
 ---
 title: "Two hands on one pacemaker"
 description: "A fast brake and a slow accelerator. What a time scale is, why a push from one nerve fades in seconds and from the other in minutes, and how random pushes with memory produce the wiggles of a heartbeat series."
-date: 2026-12-12
+date: 2026-11-23
 categories: [spark-state series, heart rate variability]
 keywords: [time constant, Ornstein–Uhlenbeck, vagal, sympathetic, noise with memory]
 article-type: "Series · Part 2 of 7"
@@ -13,6 +13,15 @@ code-summary: "Show the R code"
 ::: {.dd-series-top}
 Part 2 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
 :::
+
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+Men do not know how what is at variance agrees with itself. It is an attunement of opposite tensions, like that of the bow and the lyre.
+:::
+::: {.dd-epi-src}
+Heraclitus, fragment 45 (translation by John Burnet, *Early Greek Philosophy*)
+:::
+::::
 
 ```{r}
 #| label: setup
@@ -145,6 +154,14 @@ speed: seconds for the vagal one, minutes for the sympathetic one. Random
 pushes that fade produce "noise with memory", and the heartbeat series we
 record is the sum of two such signals with different memories.
 :::
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+The idea that the heart is held between two opposing nerves is almost two centuries old. In 1845 the brothers Ernst Heinrich and Eduard Weber found that stimulating the vagus nerve could slow the heart or even stop it. In 1898 John Langley proposed the name *autonomic nervous system* [@langley1898]. In 1921 Otto Loewi showed, with two frog hearts, that the vagus acts by releasing a chemical, and he shared the 1936 Nobel Prize for it [@loewi1921]. The first mathematical model of heart rate driven by sympathetic and vagal signals appeared in 1962 [@warner1962mathematical]; the models in this series are its descendants.
+::::
 
 ::: {.dd-series-nav}
 [[← Part 1]{.dd-series-lbl}[The heart is not a metronome]{.dd-series-ttl}](../heart-not-a-metronome/index.qmd){.dd-series-prev}

@@ -1,7 +1,7 @@
 ---
 title: "STATE: from drives to fates"
 description: "Beyond 'how much does it vary?': trajectories, valleys and recovery. Why two systems that look alike at rest and at peak response can have very different fates, and what that means for how we should study stress and resilience."
-date: 2026-12-12
+date: 2026-12-09
 categories: [spark-state series, heart rate variability]
 keywords: [resilience, recovery, dynamical systems, bistability, autonomic space, stress reactivity]
 article-type: "Series · Part 6 of 7"
@@ -13,6 +13,15 @@ code-summary: "Show the R code"
 ::: {.dd-series-top}
 Part 6 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
 :::
+
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+All happy families resemble one another, but each unhappy family is unhappy in its own way.
+:::
+::: {.dd-epi-src}
+Leo Tolstoy, *Anna Karenina*, 1878 (translation by Constance Garnett)
+:::
+::::
 
 ```{r}
 #| label: setup
@@ -234,6 +243,14 @@ long it takes, with "return" defined in advance. Two systems that look
 identical at baseline and at peak response can differ completely in recovery,
 so recovery deserves to be measured as carefully as reactivity.
 :::
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+Two ways of thinking about stability meet in this post. Engineers ask how fast a system returns to rest after a small push. In 1973 the ecologist C. S. Holling argued that this misses what matters in living systems, which is often how large a push they can absorb before flipping into a different regime [@holling1973]. In 1957 Conrad Waddington had pictured the same idea as a ball rolling through a landscape of valleys, to explain how cells settle into their fates [@waddington1957]. In 2009 Marten Scheffer and colleagues showed that systems approaching such a flip give warning signs [@scheffer2009earlywarning]. STATE brings that vocabulary to the autonomic control of the heart.
+::::
 
 ::: {.dd-series-nav}
 [[← Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-prev}

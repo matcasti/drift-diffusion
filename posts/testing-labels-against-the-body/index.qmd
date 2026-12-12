@@ -1,7 +1,7 @@
 ---
 title: "Testing the labels against the body"
 description: "'Vagal-like' and 'sympathetic-like' are labels the model has to earn. Four tests with real recordings (tilting, exercise, ageing and drugs) and what each one did and did not show."
-date: 2026-12-12
+date: 2026-12-06
 categories: [spark-state series, heart rate variability]
 keywords: [validation, pharmacological blockade, head-up tilt, exercise recovery, ageing]
 article-type: "Series · Part 5 of 7"
@@ -13,6 +13,15 @@ code-summary: "Show the R code"
 ::: {.dd-series-top}
 Part 5 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
 :::
+
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+Truth will sooner come out from error than from confusion.
+:::
+::: {.dd-epi-src}
+Francis Bacon, *Novum Organum*, Book II, 1620
+:::
+::::
 
 ```{r}
 #| label: setup
@@ -160,6 +169,14 @@ standing and exercise in the expected directions. But the slow drive also fell
 under atropine and did not follow nerve recordings. We trust the model's labels
 as far as the evidence goes, and no further.
 :::
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+To find out what a label means, physiologists have long switched parts of the nervous system off. Atropine blocks the vagus nerve's action on the heart; propranolol blocks the sympathetic one. In 1970 Anthony Jose and Donald Collison gave both drugs together to volunteers and measured the heart's own rate with no nerve input at all, which turned out to be higher than the resting rate, because at rest the vagus holds the heart back [@jose1970]. The blockade experiment in this post descends from that one: if a label is right, removing the nerve it names should change the matching quantity.
+::::
 
 ::: {.dd-series-nav}
 [[← Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-prev}

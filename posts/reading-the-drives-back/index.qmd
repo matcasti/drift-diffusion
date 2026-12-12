@@ -1,7 +1,7 @@
 ---
 title: "Reading the drives back from the beats"
 description: "How a pacemaker turns drives into beats, and how a running best guess with honest error bars can run the film backwards, beat by beat, without windows."
-date: 2026-12-12
+date: 2026-11-30
 categories: [spark-state series, heart rate variability]
 keywords: [integrate-and-fire, Kalman filter, state-space model, latent drives, uncertainty]
 article-type: "Series · Part 3 of 7"
@@ -13,6 +13,15 @@ code-summary: "Show the R code"
 ::: {.dd-series-top}
 Part 3 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
 :::
+
+:::: {.dd-epigraph}
+::: {.dd-epi-q}
+To them, the truth would be literally nothing but the shadows of the images.
+:::
+::: {.dd-epi-src}
+Plato, *Republic*, Book VII, the allegory of the cave (translation by Benjamin Jowett)
+:::
+::::
 
 ```{r}
 #| label: setup
@@ -201,6 +210,14 @@ filter turns that single stream back into two estimates, one beat at a time,
 sharing each surprise between the drives according to their speed, and it
 reports how uncertain each estimate is.
 :::
+
+:::: {.dd-history}
+::: {.dd-history-h}
+A little history
+:::
+
+The "bucket that fills until it overflows" has a name in neuroscience: the *integrate-and-fire* model, introduced by Louis Lapicque in 1907 for a nerve cell [@lapicque1907]. It has since been used to describe how nerve signals set the timing of heartbeats [@candia2021integral]. The tool that runs the movie backwards is Rudolf Kálmán's filter, published in 1960 [@kalman1960new]; engineers soon used it to navigate spacecraft, the Apollo missions among them. Prisoners in Plato's cave could only study shadows. The filter's trick is to model the object casting them, which is what SPARK does with the heart.
+::::
 
 ::: {.dd-series-nav}
 [[← Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-prev}
