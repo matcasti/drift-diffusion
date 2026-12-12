@@ -1,0 +1,216 @@
+---
+title: "When the data cannot decide"
+description: "The same heartbeats can be explained by different pairs of drives. Why, when this happens even in principle, how it shows up in practice, and the guard rails SPARK adds to get a single answer, at a cost."
+date: 2026-12-12
+categories: [spark-state series, heart rate variability]
+keywords: [identifiability, priors, likelihood ridge, spectral anchor, regularisation]
+article-type: "Series · Part 4 of 7"
+part: 4
+code-fold: true
+code-summary: "Show the R code"
+---
+
+::: {.dd-series-top}
+Part 4 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+:::
+
+```{r}
+#| label: setup
+#| include: false
+source("R/tema.R")
+library(data.table)
+ms   <- readRDS("data/series/multistart.rds")   # many fits of simulated recordings (computed by R/series/compute.R)
+show <- ms$showcase; reps <- ms$replicates
+fmt  <- function(x, d = 0) format(round(x, d), nsmall = d)
+```
+
+[Part 3](../reading-the-drives-back/index.qmd) ended with a nagging question.
+SPARK reconstructed two drives from the beats, but **would another pair of
+drives have explained the same beats just as well?** If so, a clean-looking
+reconstruction means little. This is the problem of **identifiability**, and
+it is the most important idea in the whole series.
+
+## One voice or two? {#sec-choir}
+
+Suppose two singers hold the same note at the same pitch and, over time, vary
+their loudness at random. From the back of the hall you hear one voice, a
+little louder or softer. Could you tell that there were two singers? Not
+from the sound alone: the combined voice is exactly what a single singer with
+the combined loudness would produce.
+
+The same thing happens with the two drives. If both fade at the **same speed**
+and do not influence each other, their sum is statistically indistinguishable
+from a single drive, whatever you do.
+
+```{r}
+#| label: fig-choir
+#| fig-cap: "How much a drive resembles itself some seconds later (its autocorrelation), averaged over a very long simulation. Dashed: one drive with double the variance. Dotted: the sum of two drives with the same time scale; the two curves coincide, so the sum cannot be told from a single drive. Solid: the sum of a fast and a slow drive; its curve bends, and that bend is the information that tells the two apart."
+set.seed(42)
+dt <- 0.5; n <- 4e5
+ou <- function(tau, v) { a <- exp(-dt / tau); as.numeric(stats::filter(rnorm(n, 0, sqrt(v * (1 - a^2))), a, method = "recursive")) }
+same_sum <- ou(20, 1) + ou(20, 1)
+single   <- ou(20, 2)
+mixed    <- ou(4, 1) + ou(150, 1)
+lagmax <- round(120 / dt)
+acf_of <- function(x) as.numeric(acf(x, lag.max = lagmax, plot = FALSE)$acf)
+d <- rbind(data.table(kind = "One drive, double variance", lag = (0:lagmax) * dt, acf = acf_of(single)),
+           data.table(kind = "Two drives, same time scale", lag = (0:lagmax) * dt, acf = acf_of(same_sum)),
+           data.table(kind = "Fast drive + slow drive", lag = (0:lagmax) * dt, acf = acf_of(mixed)))
+d[, kind := factor(kind, levels = c("One drive, double variance", "Two drives, same time scale", "Fast drive + slow drive"))]
+ggplot(d, aes(lag, acf, linetype = kind)) + geom_line(linewidth = 0.6) +
+  scale_linetype_manual(values = c("dashed", "dotted", "solid")) +
+  guides(linetype = guide_legend(ncol = 1)) +
+  labs(x = "Time between the two moments compared (seconds)", y = "Similarity to itself (1 = identical)")
+```
+
+In the language of our theory STATE, this is a mathematical result: if the two
+limbs are uncoupled and share a time scale, their contributions cannot be
+separated from the heartbeat signal **however long the recording**; if they act
+on different time scales (or influence each other), they can be separated in
+principle [@castilloaguilar2026state]. It formalises an old caution that
+heart period alone cannot locate a person in "autonomic space"
+[@berntson1991autonomic].
+
+That is why Part 2 insisted on time scales. The fast and slow drives are
+distinguishable *because* their curves in @fig-choir bend. But "in principle"
+is not "in practice".
+
+## In practice: a ridge of equally good answers {#sec-ridge}
+
+With a finite, noisy recording, the data may fit many combinations of time
+scales and amplitudes almost equally well. Picture the fit as a landscape
+where altitude measures how badly a candidate answer fits, and the best
+answer is the lowest point. In an identifiable problem you find a bowl with
+one bottom. In a poorly identified one you find a long flat-bottomed valley, a
+**ridge**: walk along it and the fit hardly changes, while the answer changes a
+lot.
+
+We can see this by brute force. We took the simulated recording of Parts 1 to 3
+and asked an unconstrained version of the model (the manuscript calls it M0,
+"RR alone") to fit it from `r nrow(show[spec == "M0"])` random starting points,
+and then did the same with SPARK's full model, M3. If the answer is
+well-determined, every start should end at the same place.
+
+```{r}
+#| label: fig-ridge
+#| fig-cap: "Where 24 random starting points end up, for the model with no guard rails (left) and with them (right). Each circle is a distinct answer, with its size showing how many starts reached it; the cross marks the truth used to simulate the recording. Axes: time constants of the fast and slow drives, logarithmic."
+sol <- show[, .(tau_p = signif(tau_p, 2), tau_s = signif(tau_s, 2), LL = round(LL, 1)), by = .(spec, start)]
+sol <- sol[, .(n = .N), by = .(spec, tau_p, tau_s, LL)]
+sol[, spec := factor(spec, levels = c("M0", "M3"), labels = c("No guard rails (M0)", "With guard rails (M3)"))]
+tru <- data.table(tau_p = show$true_tau_p[1], tau_s = show$true_tau_s[1])
+ggplot(sol, aes(tau_p, tau_s)) +
+  geom_point(aes(size = n), shape = 21, fill = "grey70", colour = "black", stroke = 0.6) +
+  geom_point(data = tru, shape = 4, size = 3.2, stroke = 1) +
+  facet_wrap(~spec) +
+  scale_x_log10(limits = c(2, 8)) + scale_y_log10(limits = c(3, 400)) +
+  scale_size_area(max_size = 9, breaks = c(1, 5, 10, 20), name = "Starts") +
+  labs(x = "Fast drive time constant (s)", y = "Slow drive time constant (s)") +
+  theme(legend.position = "right", legend.justification = "center")
+```
+
+```{r}
+#| label: stats
+#| include: false
+near <- function(d) d[LL >= max(LL) - 2]
+m0 <- show[spec == "M0"]; m3 <- show[spec == "M3"]
+share_collapse <- function(d) mean(d$share_p > 0.98 | d$share_p < 0.02)
+tau_s_m0 <- m0[which.max(LL), tau_s]; tau_s_m3 <- m3[which.max(LL), tau_s]
+```
+
+The unguided model settles at a slow time constant of about
+`r fmt(tau_s_m0)` seconds in most starts, although the true one is
+`r fmt(show$true_tau_s[1])`, and in `r fmt(100 * share_collapse(m0))`% of the
+starts it **collapses**: one drive absorbs all the variability and the other
+disappears. With the guard rails every start ends at the same answer
+(`r fmt(tau_s_m3)` seconds), much closer to the truth.
+
+This is a single, friendly recording. To avoid trusting one example, we repeated
+the experiment on six more simulated recordings, three young-like and three
+older-like, with 20 starts each.
+
+```{r}
+#| label: tbl-reps
+#| tbl-cap: "Six simulated recordings, 20 random starting points each. A solution counts as distinct if it differs from another by more than about 10% in either time constant or by more than 0.05 in the share of variance given to the fast drive. 'Collapse' means one drive took more than 98% of the variance. 'Error' is how far the best fit's slow time constant is from the truth, as a factor (1 = exact)."
+n_distinct <- function(d) {
+  x <- cbind(log(d$tau_p) / 0.1, log(d$tau_s) / 0.1, d$share_p / 0.05); keep <- logical(nrow(x)); reps_ <- NULL
+  for (i in seq_len(nrow(x))) { if (is.null(reps_) || all(sqrt(rowSums((reps_ - matrix(x[i, ], nrow(reps_), 3, byrow = TRUE))^2)) > 1)) reps_ <- rbind(reps_, x[i, ]) }
+  nrow(reps_)
+}
+sm <- reps[, .(distinct = n_distinct(.SD), collapse = 100 * share_collapse(.SD),
+               err = exp(abs(log(.SD[which.max(LL), tau_s] / true_tau_s[1]))),
+               rmse = .SD[which.max(LL), rmse_ms]), by = .(spec, rec)]
+tab <- sm[, .(`Distinct answers (median)` = median(distinct), `Collapsed starts, %` = mean(collapse),
+              `Error of slow time constant, factor (median)` = median(err), `RR fit error, ms (median)` = median(rmse)), by = .(Model = ifelse(spec == "M0", "No guard rails (M0)", "With guard rails (M3)"))]
+knitr::kable(tab, digits = c(0, 1, 0, 2, 2), align = "lrrrr")
+```
+
+On these simulated recordings the pattern repeats: without guard rails
+several different answers appear and some starts collapse; with them, there is
+essentially one answer, closer to the truth. In the real recordings of the
+SPARK manuscript (150 of them), the median number of distinct solutions fell
+from 23.5 to 1.0, and the share of fits where one drive absorbed everything
+fell from 75% to 4% [@castilloaguilar2026spark].
+
+## The guard rails {#sec-rails}
+
+What are they? None of them is a fudge; each is a piece of physiology that the
+beats cannot supply by themselves.
+
+| Guard rail | In plain words | Why it is reasonable |
+|:--|:--|:--|
+| Ordering | The "fast" drive is declared to be the faster one | Prevents the two drives from swapping roles in the fit |
+| Time-scale priors | Fast drive: a few seconds. Slow drive: a few minutes | Vagal effects act within seconds, sympathetic ones over tens to hundreds of seconds |
+| Separation prior | Gently discourages the two time scales from merging | Avoids the "one voice" case of @fig-choir |
+| Spectral anchor | Shares the total variance between the two drives according to how much of the recording's wiggling is fast versus slow | Drug-blockade studies show fast rhythms are mostly vagal [@Akselrod1981] |
+| Jitter prior | Limits how much of the variation can be blamed on timing noise in the sensors | Stops the "noise" from swallowing the drives |
+
+: SPARK's identification structure, in plain words [@castilloaguilar2026spark]. {#tbl-rails}
+
+The most consequential one is the **spectral anchor**. It fixes the ratio of the
+variances of the two drives, a quantity the beats alone barely determine. Think
+of it as a decision about how to split a bill between two people who cannot
+say who ordered what; the anchor splits it by a rule of thumb that is usually
+sensible.
+
+## What the guard rails buy, and what they cost {#sec-cost}
+
+They buy **one answer instead of many**. They have three costs, and we think
+every user of such a model should know them.
+
+1. **A slightly worse fit to the beats.** In the 150 real recordings, the
+   best RR prediction error rose from 1.0 ms without the guard rails to 3.4 ms with them
+   [@castilloaguilar2026spark]. Small in absolute terms; and a model that
+   fits a bit worse in exchange for a unique, plausible answer is a fair deal,
+   as long as we say so.
+2. **They can hurt when they are wrong.** In simulations, when the true time
+   constants lay inside the prior ranges, the slow time constant was recovered
+   far better with the guard rails (a typical error factor of about 1.2) than
+   without them (about 4); when the truth lay outside, the advantage shrank
+   (about 2.7 versus 3.7). A guard rail
+   helps when it fits the situation and pushes the wrong way when it does not.
+   (Errors are medians of the absolute log-error, exponentiated.)
+3. **The split is a choice, not a finding.** Removing the spectral anchor
+   changed the share of variance attributed to the fast drive by about 0.37 on
+   average; other settings moved it by 0.1 to 0.2. The *direction and timing*
+   of the reconstructed states were very robust (correlation of at least 0.99
+   across those settings), but *how much* of a given change belongs to each drive
+   depends on the anchor.
+
+The lesson to carry forward: **reducing ambiguity is not the same as being
+right.** The guard rails turn an unanswerable question into an answerable one
+by adding assumptions, and the honest way to use the answer is to remember
+that it is conditional on them. That is why the next post tests the answers
+against the body.
+
+::: {.callout-tip title="The short version"}
+Two drives with the same speed cannot be told apart from the heartbeats,
+however long the recording; with different speeds they can, in principle. In
+practice the fit has a flat valley of near-equal answers, so SPARK adds
+physiological guard rails (time scales, ordering, a spectral anchor) that yield
+a single answer. This is useful, and it is conditional on those assumptions.
+:::
+
+::: {.dd-series-nav}
+[[← Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-prev}
+[[Next · Part 5]{.dd-series-lbl}[Testing the labels against the body →]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-next}
+:::

@@ -611,6 +611,65 @@ main.content:has(.dd-jfront, .dd-jline) > section:first-of-type > h2 + p {
   color: var(--ink);
 }
 
+// --- Series de entradas: línea superior y navegación inferior --------------------
+.dd-series-top {
+  margin: -0.4rem 0 2.2rem;
+  text-align: center;
+  font-family: var(--caps);
+  font-size: 0.86rem;
+  letter-spacing: 0.1em;
+  text-transform: lowercase;
+  color: var(--muted);
+  p {
+    margin: 0;
+    text-align: center;
+    hyphens: none;
+  }
+  a {
+    color: var(--accent2);
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+.dd-series-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin: 3.2rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 3px double var(--rule);
+  a {
+    display: block;
+    max-width: 48%;
+    text-decoration: none;
+    color: var(--ink);
+    &:hover .dd-series-ttl {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+  .dd-series-next {
+    margin-left: auto;
+    text-align: right;
+  }
+  .dd-series-lbl {
+    display: block;
+    font-family: var(--caps);
+    font-size: 0.84rem;
+    letter-spacing: 0.1em;
+    text-transform: lowercase;
+    color: var(--accent);
+  }
+  .dd-series-ttl {
+    display: block;
+    font-family: var(--display);
+    font-size: 1.08rem;
+    line-height: 1.3;
+  }
+}
+
 // --- Cómo citar -------------------------------------------------------------
 .dd-cite {
   margin: 3rem 0 0;

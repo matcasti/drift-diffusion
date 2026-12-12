@@ -1,0 +1,167 @@
+---
+title: "Testing the labels against the body"
+description: "'Vagal-like' and 'sympathetic-like' are labels the model has to earn. Four tests with real recordings (tilting, exercise, ageing and drugs) and what each one did and did not show."
+date: 2026-12-12
+categories: [spark-state series, heart rate variability]
+keywords: [validation, pharmacological blockade, head-up tilt, exercise recovery, ageing]
+article-type: "Series · Part 5 of 7"
+part: 5
+code-fold: true
+code-summary: "Show the R code"
+---
+
+::: {.dd-series-top}
+Part 5 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+:::
+
+```{r}
+#| label: setup
+#| include: false
+source("R/tema.R")
+library(data.table)
+```
+
+Up to now everything was simulated, so we knew the truth. This post is
+different: it reports how SPARK behaved on **real recordings**, taken from the
+SPARK manuscript [@castilloaguilar2026spark]. We did not recompute any of
+these numbers here (the recordings are not part of this site), we quote them,
+and we say clearly what each test can and cannot tell.
+
+## Labels have to be earned {#sec-labels}
+
+When SPARK reports a fast "vagal-like" drive and a slow "sympathetic-like" one,
+those names are an *interpretation*. What the model actually knows is a fast
+process and a slow process that, together, explain the beats. Nothing in the
+mathematics says the fast one is the vagus nerve. So we ask: **does the model
+behave the way the body behaves?** We ran four tests, from weakest to
+strongest.
+
+## Test 1: standing up {#sec-tilt}
+
+On a tilt table, a person lying flat is tipped upright. We know what
+physiology expects: the vagal brake lifts quickly, and the sympathetic
+accelerator engages more slowly, so the heart speeds up. We analysed 40 tilts
+in 10 recordings from a public database (PRCP).
+
+- In **10 of 10 recordings** the vagal-like state fell and the sympathetic-like
+  state rose, which is the expected pattern (exact 95% interval 69% to 100%).
+- The sympathetic-like response started a median of 11 seconds after the
+  vagal-like one.
+- As a **negative control**, we ran the same comparison on two halves of each
+  tilt's *resting* baseline, where nothing happens. The expected pattern
+  appeared in 13 of 40 baselines (32%; 95% interval 19% to 49%), against 39
+  of 40 actual tilts (98%; 87% to 100%).
+
+That negative control matters: it tells us the pattern does not appear just
+because of the way we look. But note the limits: ten recordings, events partly
+detected from the same heartbeat series, and, because heart rate necessarily
+rises when you stand, the *total* change is fixed by the beats. What the model
+decides is how to split that change between the two drives. This is a test of
+coherence, not proof that the drives correspond to the two nerves
+[@castilloaguilar2026spark].
+
+## Test 2: exercise and recovery {#sec-exercise}
+
+In 263 short step-test recordings (rest, exercise, recovery) both drives moved
+in the expected directions: the vagal-like drive fell and the sympathetic-like
+drive rose as heart rate climbed by a median of 40 beats per minute. The
+**recovery** of the vagal-like drive was quick (median 42 seconds to recover
+90% of its excursion), and that of the sympathetic-like drive was slow (341
+seconds, and in 37% of recordings it had not finished recovering when the
+recording ended).
+
+It looks like a physiological story, and it is a consistent one. But the
+manuscript itself notes the catch: these recovery times are of the order
+implied by the fitted time constants, which are in turn shaped by their
+priors (Part 4). They describe the fitted kinetics, and are not independent
+measurements of recovery.
+
+## Test 3: ageing {#sec-ageing}
+
+Among 20 young and 20 older adults (Fantasia database), most of the model's
+latent summaries differed between groups, as did the classical HRV measures
+SDNN and RMSSD, which were lower in the older group. Two points deserve
+attention:
+
+- Many of those latent summaries are not independent of each other (several
+  are functions of the same two amplitudes), so counting how many "differ"
+  overstates how many dimensions of difference there are.
+- Classical HRV measures predicted the latent summaries only partly (a median
+  leave-one-out $R^2$ of 0.42): a good part of what SPARK reports is **not**
+  recoverable from SDNN, RMSSD and mean heart rate. Whether that remaining part
+  is useful, for example for predicting outcomes, was not tested. There were
+  no outcomes in these data.
+
+## Test 4: switching the nerves off with drugs {#sec-blockade}
+
+The strongest test uses pharmacology. In a public dataset of seven healthy
+volunteers, atropine blocks the vagus nerve's action on the heart, and
+propranolol blocks one of the main routes of sympathetic action. If the fast
+drive is vagal, atropine should wipe out most of its variability. If it is not,
+nothing in particular should happen.
+
+```{r}
+#| label: fig-blockade
+#| fig-cap: "Size of the fluctuations of each drive under each drug, as a fraction of the same person's size under placebo (saline). A value of 1 (dashed line) means no change; 0.16 means it fell to about one sixth. Points and bars: geometric mean over 7 volunteers and 95% interval, quoted from the SPARK manuscript. Logarithmic axis."
+b <- data.table(
+  drive = rep(c("Vagal-like drive (fast)", "Sympathetic-like drive (slow)"), c(4, 2)),
+  cond  = c("Atropine, normal breathing", "Atropine, paced breathing", "Atropine + propranolol", "Propranolol alone",
+            "Atropine", "Atropine + propranolol"),
+  est = c(0.16, 0.18, 0.10, 1.42, 0.26, 0.13),
+  lo  = c(0.11, 0.13, 0.07, 0.96, 0.16, 0.08),
+  hi  = c(0.21, 0.22, 0.16, 2.06, 0.40, 0.23))
+b[, drive := factor(drive, levels = unique(drive))]
+b[, cond := factor(cond, levels = rev(unique(cond)))]
+ggplot(b, aes(est, cond)) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey45") +
+  geom_pointrange(aes(xmin = lo, xmax = hi), size = 0.35, linewidth = 0.5) +
+  facet_wrap(~drive, ncol = 1, scales = "free_y") +
+  scale_x_log10(breaks = c(0.1, 0.2, 0.5, 1, 2), labels = c("0.1", "0.2", "0.5", "1", "2")) +
+  labs(x = "Fluctuation size relative to placebo (log scale)", y = NULL)
+```
+
+The result is clear for the fast drive. Under atropine it shrank to about
+one sixth of its placebo size (0.16, 95% interval 0.11 to 0.21) and to about a
+tenth when propranolol was added. Propranolol alone did **not** reduce it
+(1.42, if anything a bit larger). That is what a vagal component should do, and
+it is the one external confirmation of a label that the study could obtain.
+
+The slow drive tells a different story. It *also* shrank under atropine
+(to 0.26), which a purely sympathetic drive should not do. Two additional
+tests point the same way. When volunteers held their breath, the recorded
+sympathetic nerve signal (MSNA, measured directly with a needle electrode in a
+nerve) rose in 11 of 14 sessions, but the sympathetic-like state rose in only 3
+of 14, and across sessions the two were essentially uncorrelated
+(Spearman's rho of $-0.17$). The manuscript's conclusion is blunt: the slow drive
+behaves as a slow acceleratory component of heart rate, *as defined*, not as a
+measure of sympathetic outflow.
+
+## The report card {#sec-card}
+
+| Test | What we saw | What it supports | What it does not show |
+|:--|:--|:--|:--|
+| Tilt (10 recordings) | Fast drive down, slow drive up in 10/10; much rarer at rest | The model reacts coherently to a known challenge | Correspondence to nerve activity; the split between drives |
+| Exercise (263) | Fast drive recovers in about 40 s, slow in about 6 min | A readable rest–exercise–recovery trajectory | Independent measures of recovery: times follow the fitted time constants |
+| Ageing (20 vs 20) | Latent summaries differ; only partly predicted by SDNN/RMSSD | Latent summaries carry some information beyond them | Any clinical value; no outcomes available |
+| Drug blockade (7) | Atropine removes the fast drive; propranolol does not | The fast drive behaves like a vagal component | That the slow drive is sympathetic: it fell with atropine too and did not follow nerve activity |
+
+: What each test supports. {#tbl-card}
+
+The overall verdict is worth stating plainly. **The fast drive has earned a
+pharmacological label; the slow drive has earned only a time scale.** This is not
+a failure to hide: it is the kind of result that tells users how to read the
+output. SPARK's slow drive is best read as "a slow component of the heart rate",
+and conclusions about *sympathetic tone* require other measurements.
+
+::: {.callout-tip title="The short version"}
+Real-data tests agree with physiology where they can be checked: the fast drive
+fades with atropine and not with propranolol, and both drives respond to
+standing and exercise in the expected directions. But the slow drive also fell
+under atropine and did not follow nerve recordings. We trust the model's labels
+as far as the evidence goes, and no further.
+:::
+
+::: {.dd-series-nav}
+[[← Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-prev}
+[[Next · Part 6]{.dd-series-lbl}[STATE: from drives to fates →]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-next}
+:::

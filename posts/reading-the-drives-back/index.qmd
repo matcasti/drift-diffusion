@@ -1,0 +1,208 @@
+---
+title: "Reading the drives back from the beats"
+description: "How a pacemaker turns drives into beats, and how a running best guess with honest error bars can run the film backwards, beat by beat, without windows."
+date: 2026-12-12
+categories: [spark-state series, heart rate variability]
+keywords: [integrate-and-fire, Kalman filter, state-space model, latent drives, uncertainty]
+article-type: "Series · Part 3 of 7"
+part: 3
+code-fold: true
+code-summary: "Show the R code"
+---
+
+::: {.dd-series-top}
+Part 3 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+:::
+
+```{r}
+#| label: setup
+#| include: false
+source("R/tema.R")
+library(data.table)
+rec <- readRDS("data/series/reconstruction.rds")   # simulated recording with known drives, fitted with SPARK (R/series/compute.R)
+fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
+```
+
+In [Part 2](../two-hands-on-one-pacemaker/index.qmd) we simulated forwards:
+two drives with different memories add up to a heart rate. Now we go
+backwards: from the beats alone, estimate the two drives. First we need to know
+how a drive turns into a beat.
+
+## A bucket that fills {#sec-bucket}
+
+Cells of the sinoatrial node do not send a beat the instant they are asked.
+They behave like a bucket under a tap. Something accumulates inside them until
+it reaches a threshold; then the cell fires, a beat happens, and the bucket is
+emptied to start again. This idea is known as **integrate and fire**
+[@candia2021integral]. The two autonomic branches turn the tap up and down: the
+more open it is, the faster the bucket fills, and the shorter the time to the
+next beat.
+
+```{r}
+#| label: fig-bucket
+#| fig-cap: "An illustration of the pacemaker as a bucket that fills. Top: the level rises at a rate that changes slowly (bottom panel); when it reaches the threshold (dashed line) there is a beat and it empties. When the inflow rate is higher, beats come faster. This is a schematic simulation, not a recording."
+set.seed(5)
+dt <- 0.005; tt <- seq(0, 16, by = dt)
+rate <- 1.2 + 0.28 * sin(2 * pi * tt / 11)          # slowly changing inflow (beats per second, in these units)
+level <- numeric(length(tt)); beat <- numeric(0); L <- 0
+for (i in seq_along(tt)) {
+  L <- L + rate[i] * dt + 0.012 * sqrt(dt) * rnorm(1) * 6
+  if (L >= 1) { beat <- c(beat, tt[i]); L <- 0 }
+  level[i] <- L
+}
+d <- rbind(data.table(panel = "Level in the bucket", t = tt, y = level),
+           data.table(panel = "Inflow rate (set by the two drives)", t = tt, y = rate))
+d[, panel := factor(panel, levels = unique(panel))]
+ggplot(d, aes(t, y)) +
+  geom_hline(data = data.table(panel = factor("Level in the bucket", levels = levels(d$panel)), y = 1), aes(yintercept = y), linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.4) +
+  geom_point(data = data.table(panel = factor("Level in the bucket", levels = levels(d$panel)), t = beat, y = 1), size = 1.5) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (seconds)", y = NULL)
+```
+
+The consequence matters for everything that follows. **Each interval between
+beats is the time the bucket took to fill, so it tells us the total inflow
+during that interval, summed over both drives.** One number per beat. That is all
+the heart gives us, and from it we want two hidden streams.
+
+::: {.callout-note collapse="true" title="For the curious: why this is tractable"}
+Written out, the bucket's level $\phi$ grows at the instantaneous rate
+$\nu(t)=\nu_0-x_p(t)+x_s(t)$ (plus a little noise) and a beat happens when
+$\phi$ reaches 1. Strictly, this makes the time to the next beat a "first
+passage" problem, which is awkward for filtering. SPARK instead conditions on
+the interval we actually observed and writes that, between two beats, the level
+accumulated exactly to 1:
+
+$$
+1 \;=\; \nu_0\,\Delta t_k \;-\; \int x_p\,\mathrm{d}t \;+\; \int x_s\,\mathrm{d}t \;+\; \text{noise}.
+$$
+
+This equation is linear in the integrals of the two drives, so a classical
+algorithm, the Kalman filter, applies *exactly*, with no discretisation and no
+interpolation, even though the beats arrive at irregular times
+[@castilloaguilar2026spark; @kalman1960new].
+:::
+
+## From beats back to drives {#sec-filter}
+
+How do you estimate two things you cannot see from one thing you can? Think
+of a ship's navigator before satellites, using **dead reckoning**:
+
+1. *Predict.* From the last known position and what is known about how the
+   ship moves, say where it should be now.
+2. *Correct.* When a landmark appears, compare it with the prediction and
+   nudge the estimate towards what was seen, trusting the landmark more or less
+   according to how reliable it is.
+
+The filter does the same with the drives. Between beats it **predicts**: each
+drive has memory, so it stays close to where it was, and slowly fades towards
+its usual level, the fast one quickly and the slow one slowly. At each new beat
+it **corrects**: the interval that actually arrived was a bit shorter or
+longer than predicted, so the sum of the drives must have been a bit higher or
+lower than thought.
+
+And here comes the crucial piece of logic. The surprise has to be shared
+between the two drives, and the filter shares it according to *speed*. In a
+short time span, the fast drive is the one that can plausibly have moved a lot,
+so a sudden beat-to-beat change is assigned mostly to it. A change that
+persists over many beats is assigned mostly to the slow one. It is
+"separating by speed", our eye's intuition from Part 2, turned into arithmetic.
+
+Three practical bonuses follow:
+
+- **Every beat updates the estimate.** There is no sliding window and no need
+  to assume the recording is stable inside it, which is the usual condition of
+  the spectral methods behind classical HRV.
+- **Irregular timing is no problem.** The beats themselves are the clock.
+- **Each estimate comes with an uncertainty band.** The filter knows how much it
+  does not know.
+
+## Does it work? A test with known answers {#sec-test}
+
+We use the simulated recording of the previous posts, where the true drives
+are known, and give SPARK only the beat times, nothing else. @fig-recon compares
+what it reconstructs with the truth.
+
+```{r}
+#| label: fig-recon
+#| fig-cap: "True drives (dark line) against SPARK's reconstruction (grey line with a band covering 95% of its uncertainty) for the first five minutes of the simulated recording, in beats per minute. SPARK only saw the beat times."
+st <- rec$states; sm <- rec$sim
+z <- 1.96
+mk <- function(lbl, truth, est, v, sgn) data.table(drive = lbl, t = sm$t, truth = sgn * 60 * truth, est = sgn * 60 * est,
+                                                   lo = sgn * 60 * est - z * 60 * sqrt(v), hi = sgn * 60 * est + z * 60 * sqrt(v))
+d <- rbind(mk("Vagal-like drive (fast)", sm$x_p, st$X_p, st$X_p_var, -1),
+           mk("Sympathetic-like drive (slow)", sm$x_s, st$X_s, st$X_s_var, +1))
+d[, drive := factor(drive, levels = unique(drive))]
+dd <- d[t <= 300]
+ggplot(dd, aes(t / 60)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.55) +
+  geom_line(aes(y = est), colour = "grey35", linewidth = 0.35) +
+  geom_line(aes(y = truth), linewidth = 0.4) +
+  facet_wrap(~drive, ncol = 1, scales = "free_y") +
+  labs(x = "Time (minutes)", y = "Effect on heart rate (beats per minute)")
+```
+
+```{r}
+#| label: stats
+#| include: false
+cor_p <- cor(st$X_p, sm$x_p); cor_s <- cor(st$X_s, sm$x_s)
+cov_p <- mean(abs(st$X_p - sm$x_p) <= z * sqrt(st$X_p_var)); cov_s <- mean(abs(st$X_s - sm$x_s) <= z * sqrt(st$X_s_var))
+tru <- rec$truth; par <- rec$params
+```
+
+The fast drive is followed closely (correlation with the truth of
+`r fmt(cor_p, 2)`). The slow drive is followed too, but less well
+(`r fmt(cor_s, 2)`): slow things are intrinsically harder to pin down, because
+within ten minutes there are only a few "swells" to learn from. The 95%
+bands contain the true value `r fmt(100 * cov_p)`% (fast) and `r fmt(100 * cov_s)`%
+(slow) of the time, in the range one hopes for.
+
+SPARK also estimates the two time constants of the drives themselves:
+
+```{r}
+#| label: tbl-params
+#| tbl-cap: "True values used to simulate the recording, and what SPARK estimated from the beat times alone. Time constants in seconds."
+tab <- data.frame(
+  Quantity = c("Fast drive, time constant (s)", "Slow drive, time constant (s)", "Fast-to-slow variance ratio"),
+  `True value` = c(1 / tru$kp, 1 / tru$ks, tru$lp),
+  `SPARK estimate` = c(1 / par$kp, 1 / par$ks, par$lp),
+  check.names = FALSE)
+knitr::kable(tab, digits = c(0, 1, 1), align = "lrr")
+```
+
+The time constants come out close. The last row deserves attention: the
+estimated variance ratio is about half the true one. SPARK does not estimate
+that ratio freely from the beats; it takes it from the recording's spectrum,
+an assumption we explain in Part 4, and it is the least certain element of the
+reconstruction. We will meet this limitation again.
+
+## An easy case, on purpose {#sec-easy}
+
+We do not want to oversell this result. It is the friendliest possible test:
+
+- the two time scales are far apart (4 s and 150 s);
+- the recording is ten minutes long and clean;
+- the data were generated by the very kind of model we fitted, which is a
+  case of the model grading its own homework.
+
+Real recordings are shorter, noisier, affected by breathing and movement, and
+generated by a body that has never heard of our equations. In real recordings
+SPARK's diagnostics show that something is left unexplained in most of them
+[@castilloaguilar2026spark], which we will discuss when we test it against real
+data. And even in this easy case, the clean reconstruction hides a deeper
+problem: **would a different pair of drives have explained the same beats just as
+well?** That is the subject of the next post.
+
+::: {.callout-tip title="The short version"}
+A pacemaker is a bucket that fills at a rate set by the two drives, so each
+interval between beats reports the sum of the drives over that interval. A
+filter turns that single stream back into two estimates, one beat at a time,
+sharing each surprise between the drives according to their speed, and it
+reports how uncertain each estimate is.
+:::
+
+::: {.dd-series-nav}
+[[← Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-prev}
+[[Next · Part 4]{.dd-series-lbl}[When the data cannot decide →]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-next}
+:::

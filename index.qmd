@@ -14,11 +14,13 @@ listing:
     all: "all"
     empty: "No posts in this category."
     page-size: 12
-  sort: "date desc"
+  sort:
+    - "date desc"
+    - "part desc"   # entradas de una serie publicadas el mismo día: la última parte arriba
   date-format: "YYYY-MM-DD"
   page-size: 12
   categories: false
-  fields: [title, description, date, categories, reading-time]
+  fields: [title, description, date, categories, reading-time, part]
   feed:
     title: "Drift & Diffusion"
     description: "Bayesian statistics, stochastic processes and neuro-immuno-physiological modelling in R."

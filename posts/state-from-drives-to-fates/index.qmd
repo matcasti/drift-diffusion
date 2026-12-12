@@ -1,0 +1,241 @@
+---
+title: "STATE: from drives to fates"
+description: "Beyond 'how much does it vary?': trajectories, valleys and recovery. Why two systems that look alike at rest and at peak response can have very different fates, and what that means for how we should study stress and resilience."
+date: 2026-12-12
+categories: [spark-state series, heart rate variability]
+keywords: [resilience, recovery, dynamical systems, bistability, autonomic space, stress reactivity]
+article-type: "Series · Part 6 of 7"
+part: 6
+code-fold: true
+code-summary: "Show the R code"
+---
+
+::: {.dd-series-top}
+Part 6 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+:::
+
+```{r}
+#| label: setup
+#| include: false
+source("R/tema.R")
+source("R/state/state-lib.R")                       # the STATE simulation code, copied from its repository
+library(data.table)
+en  <- readRDS("data/series/state_ensemble.rds")    # 2000 replicates of each system (computed by R/series/compute.R)
+p   <- en$p; mA <- en$mA; mB <- en$mB
+fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
+```
+
+So far we have been about **measurement**: how to read two hidden drives off
+a series of heartbeats. This post is about **meaning**. Suppose we have those
+drives, beat by beat. What do we do with them? Our theory **STATE** (a Systems
+Theory of cardiac-Autonomic Trajectories and Equilibria) is an answer
+[@castilloaguilar2026state].
+
+## From a number to a path {#sec-path}
+
+A person at rest has some value of the two drives. A minute later, those
+values have changed. Plot the pair of values as a point on a plane, with the
+sympathetic-like drive on one axis and the vagal-like drive on the other, and
+the point moves around. Its journey is a **trajectory**. The plane is what
+psychophysiologists call **autonomic space** [@berntson1991autonomic]: the
+idea that the two branches can move in opposite directions, move together, or
+move independently, so that no single number locates you in it.
+
+STATE builds on two ideas that most summaries ignore.
+
+- **Dynamics matter more than location.** Where you are at one instant says
+  less about you than how you move: how stable your usual region is, how hard
+  it is to push you out, whether you return and how quickly.
+- **The landscape.** Picture the plane as terrain with valleys. A ball rests at
+  the bottom of a valley and jiggles there (that is the ordinary variability),
+  and a challenge pushes it uphill. After the challenge, the ball rolls back,
+  slowly or quickly, or crosses a ridge and settles in another valley.
+  Importantly, the terrain is different for different people and different
+  circumstances. The picture is a metaphor for the *dynamics*, not a claim that
+  physiology literally has hills.
+
+::: {.callout-note collapse="true" title="For the curious: the four postulates of STATE"}
+The theory rests on four claims, offered as hypotheses to test, not as facts:
+(1) autonomic regulation can be represented by a low-dimensional hidden state
+whose *evolution* carries information that isolated summaries lose; (2) the
+description of a state should include the dynamics governing its persistence and
+response, not only its location; (3) the landscape depends on context (health,
+environment, circumstances); (4) people differ not only in their average state
+but in the shape of their landscapes. It also lists what STATE does *not* claim:
+it is not a measurement of nerve activity, not a fixed "balance" theory, and
+not a causal theory [@castilloaguilar2026state].
+:::
+
+## Resilience is a profile, not a score {#sec-profile}
+
+"Resilience" is used loosely. STATE gives it an operational meaning: the
+response of the trajectory to a push, described by several numbers, each
+capturing a different aspect:
+
+- **How far** the push displaces you: the maximum distance from your resting
+  region, $D_{max}$.
+- **How long** you take to come back: the recovery time, $T_{rec}$.
+- **Whether** you come back at all within a given time: the probability of
+  return, $P_{return}$.
+- **Where** you end up if you do not: the probability of having moved to a
+  different persistent region, $P_{transition}$.
+
+"Coming back" needs a definition before we can count it, and the theory is
+explicit about it. We must choose, *in advance*, three things: a **tolerance**
+$\delta$ (how close to your resting region counts as "back"), a **dwell time**
+$\tau$ (how long you must stay there for it to count) and a **horizon** $H$
+(how long we are willing to wait). Change them and "recovered" changes meaning.
+STATE's rule is to fix them from the resting segment of the recording, before
+looking at the response, to avoid circular reasoning.
+
+## A thought experiment: two systems, one push {#sec-experiment}
+
+To see why this matters, take the smallest example that makes the point.
+We build two simple systems on a computer, with exactly the same behaviour for
+small movements around rest. They differ only in the terrain far from rest.
+
+- **System A** has one valley.
+- **System B** has two valleys of equal depth, separated by a low ridge.
+
+```{r}
+#| label: fig-landscape
+#| fig-cap: "The two terrains along the sympathetic-like axis (arbitrary units). Both have the same shape near rest (left valley). System A (left) has nothing else. System B (right) has a second valley of equal depth, separated by a low ridge: the 'stress state'."
+S <- seq(-0.5, 1.75, length.out = 500); lam <- lambda_rest(p)
+d <- rbind(data.table(system = "System A: one valley", S = S, U = 0.5 * lam * S^2),
+           data.table(system = "System B: two valleys", S = S, U = cubic_pot(S, p)))
+d[, system := factor(system, levels = unique(system))]
+pts <- data.table(system = factor("System B: two valleys", levels = levels(d$system)),
+                  S = c(0, p$a, p$b), U = cubic_pot(c(0, p$a, p$b), p),
+                  lab = c("rest", "ridge", "stress state"))
+ggplot(d, aes(S, U)) + geom_line(linewidth = 0.6) +
+  geom_point(data = pts, size = 2.4) +
+  geom_text(data = pts, aes(label = lab), vjust = -1, size = 3.1, family = dd_familia) +
+  coord_cartesian(ylim = c(-0.01, 0.2)) +
+  facet_wrap(~system) +
+  labs(x = "Sympathetic-like coordinate (arbitrary units)", y = "Height of the landscape")
+```
+
+Both systems feel the same random jostling, and we give both the same push for
+20 seconds, then let them go. We repeat this 2000 times for each, with a
+fresh random jostling each time. In the figure below, a single replicate of
+each system, chosen as the most typical, is followed through the plane.
+
+```{r}
+#| label: fig-plane
+#| fig-cap: "One typical replicate of each system in the plane of the two coordinates (arbitrary units). The circle is the resting region (tolerance). The path starts at rest, is pushed out, and then either returns (A) or settles in the second valley (B). The later part of the path is drawn more strongly."
+pa <- en$paths
+pa[, system := factor(system, levels = c("A", "B"), labels = c("System A (one valley)", "System B (two valleys)"))]
+circ <- data.table(a = seq(0, 2 * pi, length.out = 200)); circ[, `:=`(S = p$delta * cos(a), P = p$delta * sin(a))]
+ggplot() +
+  geom_path(data = circ, aes(S, P), colour = "grey40", linetype = "dashed") +
+  geom_path(data = pa, aes(S, P, alpha = t, group = system), linewidth = 0.55) +
+  geom_point(data = pa[t == 0], aes(S, P), shape = 1, size = 2.2) +
+  geom_point(data = pa[t == max(t)], aes(S, P), shape = 16, size = 2.2) +
+  scale_alpha_continuous(range = c(0.15, 1), guide = "none") +
+  facet_wrap(~system) + coord_equal() +
+  labs(x = "Sympathetic-like coordinate", y = "Vagal-like coordinate")
+```
+
+Now we do what everyone does: look at the usual summaries.
+
+```{r}
+#| label: tbl-compare
+#| tbl-cap: "What the usual summaries say about the two systems (median over 2000 replicates), and what recovery says. Units are arbitrary. Baseline variability is the spread of the distance from rest before the push; peak displacement is the largest distance during the push."
+wilson_pct <- function(x) { w <- wilson(sum(x), length(x)); sprintf("%.1f%%  (%.1f to %.1f)", 100 * mean(x), 100 * w["lo"], 100 * w["hi"]) }
+tab <- data.frame(
+  Descriptor = c("Baseline variability (before the push)", "Peak displacement (during the push)",
+                 "Returned to rest and stayed (within the horizon)", "In the second valley at the end"),
+  `System A` = c(fmt(median(mA$bl_sd), 1), fmt(median(mA$Dmax)), wilson_pct(mA$returned), wilson_pct(mA$transitioned)),
+  `System B` = c(fmt(median(mB$bl_sd), 1), fmt(median(mB$Dmax)), wilson_pct(mB$returned), wilson_pct(mB$transitioned)),
+  check.names = FALSE)
+knitr::kable(tab, align = "lrr")
+```
+
+```{r}
+#| label: stats
+#| include: false
+auc_bl <- auc_rank(mA$bl_sd, mB$bl_sd); auc_dm <- auc_rank(mA$Dmax, mB$Dmax)
+```
+
+Look at the first two rows. The systems are nearly indistinguishable. Their
+baseline variability is `r fmt(median(mA$bl_sd), 1)` against
+`r fmt(median(mB$bl_sd), 1)`, and the push displaces them to almost the same
+peak (`r fmt(median(mA$Dmax))` against `r fmt(median(mB$Dmax))`). If you
+asked how well each summary could tell a replicate of B from one of A, the
+answer would be "barely better than a coin toss": a score of `r fmt(auc_bl, 2)`
+for baseline variability and `r fmt(auc_dm, 2)` for peak (0.5 would be a coin
+toss, 1 would be perfect).
+
+Now look at the last two rows. After the push, **every** replicate of A comes
+back and stays back, whereas only `r fmt(100 * mean(mB$returned), 1)`% of
+the replicates of B do. The other `r fmt(100 * mean(mB$transitioned))`% sit in
+the second valley.
+
+```{r}
+#| label: fig-bands
+#| fig-cap: "Distance from rest over time, for 2000 replicates of each system: the median (line) and the band covering 90% of them. The push acts during the shaded interval. The dashed line is the tolerance for 'back at rest'. System A returns under the dashed line; most of System B does not."
+bd <- copy(en$bands)
+bd[, system := factor(system, levels = c("A", "B"), labels = c("System A (one valley)", "System B (two valleys)"))]
+ggplot(bd, aes(t)) +
+  annotate("rect", xmin = p$P_start, xmax = p$P_end, ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6) +
+  geom_ribbon(aes(ymin = q05, ymax = q95), fill = "grey70", alpha = 0.55) +
+  geom_line(aes(y = q50), linewidth = 0.55) +
+  geom_hline(yintercept = p$delta, linetype = "dashed", colour = "grey35") +
+  facet_wrap(~system) +
+  labs(x = "Time (seconds)", y = "Distance from rest (arbitrary units)")
+```
+
+## What this does and does not show {#sec-meaning}
+
+This is a *thought experiment*, and it is worth being careful about what it
+proves.
+
+- **It shows** that descriptors computed at baseline, and the peak response at
+  one push size, need not tell apart two different organisations of the
+  system, whereas the fate after the push can. So studies that stop at the
+  peak, or only measure resting variability, may miss the property that
+  distinguishes them. Our theory's recommendation follows: record recovery as
+  carefully as reactivity.
+- **It does not show** that human autonomic regulation has two valleys. Our
+  systems were written by hand, their time scales are illustrative, and we
+  used no real data.
+- **It depends on conditions.** The two systems look alike at baseline only
+  because the baseline window is short. System B takes, on average, about
+  `r fmt(en$T_nom)` seconds to wander to its second valley at this noise level,
+  much longer than the 25-second baseline here. Record long enough and it
+  would give itself away. The peaks also coincide only at this push size: at
+  other sizes the bistable system's peak can be up to 2.8 times larger
+  [@castilloaguilar2026state].
+- **"Recovered" is a choice.** Change the tolerance, the dwell time or the
+  horizon and the numbers change. That is why STATE says to fix them
+  beforehand.
+
+## Four ways to be wrong {#sec-hypotheses}
+
+A theory is only worth having if it can fail. STATE states four hypotheses,
+each with the result that would count against it:
+
+| Hypothesis | In plain words | It would be refuted if |
+|:--|:--|:--|
+| H1 | Dynamic descriptors carry information that static HRV summaries do not | Adding them improves prediction of an outcome by no more than a useful margin |
+| H2 | Similar baseline HRV does not mean similar response to a challenge | People matched on baseline HRV differ in response no more than the same person differs between repeats |
+| H3 | The descriptors are reproducible within a person | They do not repeat reliably between assessments under the same protocol |
+| H4 | Specific dynamical properties predict later physiological or clinical states | They add nothing out of sample, beyond static HRV and clinical data |
+
+: The four hypotheses of STATE [@castilloaguilar2026state]. {#tbl-hyp}
+
+None of the four has been established. They define the research programme, and
+the next post asks how far we can currently get with one practical piece of it.
+
+::: {.callout-tip title="The short version"}
+STATE treats the two drives as a point moving through a landscape. A person is
+described by how they are pushed away from rest, whether they return, and how
+long it takes, with "return" defined in advance. Two systems that look
+identical at baseline and at peak response can differ completely in recovery,
+so recovery deserves to be measured as carefully as reactivity.
+:::
+
+::: {.dd-series-nav}
+[[← Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-prev}
+[[Next · Part 7]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline →]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
+:::

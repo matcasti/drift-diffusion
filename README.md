@@ -30,6 +30,10 @@ index.qmd  about.qmd     portada y «About»
 posts/<slug>/index.qmd   entradas
 _es-backup/              versión en español archivada (Quarto la ignora)
 R/tema.R                 tema de ggplot2 y opciones de knitr compartidas
+R/spark/  R/state/       código de SPARK y de STATE copiado de sus repositorios (MIT)
+R/series/compute.R       cálculos pesados de la serie SPARK & STATE → data/series/
+data/series/             resultados guardados que leen esas entradas (se versionan)
+spark-state.qmd          página índice de la serie «SPARK & STATE» (7 entradas)
 references.bib           bibliografía común a todas las entradas
 assets/
   base.scss              todo el diseño (tipografía, código, tablas, portada…)
@@ -44,6 +48,10 @@ tools/nueva-entrada.R    crea el esqueleto de una entrada
 _freeze/                 resultados de R ya calculados (se versiona)
 .github/workflows/       publicación automática en GitHub Pages
 ```
+
+## La serie SPARK & STATE
+
+Siete entradas (`posts/heart-not-a-metronome` … `posts/spark-meets-state`) explican, de menos a más y para público no matemático, el modelo SPARK y la teoría STATE. Comparten `categories: [spark-state series, …]`, el campo `part` (que ordena el listado cuando comparten fecha) y `article-type: "Series · Part n of 7"` (que sale en la cabecera). Las cifras de los textos salen de `data/series/*.rds`, que genera `Rscript R/series/compute.R` (unos 20 minutos; ver `R/series/README.md`); las entradas solo leen y dibujan, así que renderizan rápido. Los resultados publicados de los dos artículos se citan, no se recalculan, y cada entrada lo dice.
 
 ## Escribir una entrada
 

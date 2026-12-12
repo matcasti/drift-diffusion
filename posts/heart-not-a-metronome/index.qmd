@@ -1,0 +1,167 @@
+---
+title: "The heart is not a metronome"
+description: "A beat every 0.8 seconds? Not quite. Why the time between heartbeats keeps changing, what two nerves have to do with it, and why one summary number cannot capture the pattern."
+date: 2026-12-12
+categories: [spark-state series, heart rate variability]
+keywords: [heart rate variability, RR interval, autonomic nervous system, vagal, sympathetic]
+article-type: "Series · Part 1 of 7"
+part: 1
+code-fold: true
+code-summary: "Show the R code"
+---
+
+::: {.dd-series-top}
+Part 1 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+:::
+
+```{r}
+#| label: setup
+#| include: false
+source("R/tema.R")
+library(data.table)
+rec <- readRDS("data/series/reconstruction.rds")   # one simulated 10-minute recording (computed by R/series/compute.R)
+rr  <- rec$sim$rr
+tt  <- rec$sim$t
+fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
+```
+
+## A pulse that never repeats {#sec-pulse}
+
+Put two fingers on your wrist and count for a minute. You will get something
+like 70 or 75 beats. It is tempting to picture the heart as a metronome that
+ticks once every 0.8 seconds or so. It does not. The time between two
+consecutive beats, which clinicians call the **RR interval** (it is measured
+between the sharp R peaks of the electrocardiogram), changes from one beat to
+the next, all the time, even in a healthy person lying perfectly still.
+
+@fig-rr shows ten minutes of that, from a simulated person. We simulate on
+purpose: with a simulation we know exactly what produced each wiggle, which is
+what the rest of this series needs. Real recordings look just like it.
+
+```{r}
+#| label: fig-rr
+#| fig-cap: "Time between consecutive heartbeats in a simulated ten-minute recording. The dashed line is the average. Each point of the curve is one beat."
+d <- data.table(t = tt / 60, rr = rr * 1000)
+ggplot(d, aes(t, rr)) +
+  geom_hline(yintercept = mean(d$rr), linetype = "dashed", colour = "grey45") +
+  geom_line(linewidth = 0.3) +
+  labs(x = "Time (minutes)", y = "Time between beats (ms)")
+```
+
+The average gap in this recording is `r fmt(mean(rr) * 1000)` ms, which is about
+`r fmt(60 / mean(rr))` beats per minute. But single gaps range from
+`r fmt(min(rr) * 1000)` to `r fmt(max(rr) * 1000)` ms. That moment-to-moment
+variation is called **heart rate variability**, or HRV. It is one of the most
+widely used measures in physiology and psychology [@taskforce1996heart], and a
+heart that varies is, as a rule, a heart that is listening to the rest of the
+body.
+
+## Two pedals, two drivers {#sec-pedals}
+
+Why does it vary? The heart has its own natural pacemaker, a small patch of
+cells called the sinoatrial node. Left alone it would tick at a steady pace of
+its own. But it does not stay alone: two branches of the autonomic nervous
+system, the part of the nervous system that works without our thinking about
+it, keep leaning on it.
+
+- The **vagal** branch (parasympathetic) is the brake. It releases a
+  chemical, acetylcholine, that slows the pacemaker within a second or two.
+- The **sympathetic** branch is the accelerator. It releases noradrenaline,
+  whose effect builds up and fades over tens of seconds
+  [@warner1962mathematical; @hennis2024pacemaker].
+
+Picture a car with two pedals and two drivers. One of them is very quick: he
+taps the brake and releases it almost at once. The other is slow and
+deliberate: when she presses the accelerator, the car keeps speeding up for a
+while, and eases off only gradually. We do not see the drivers. We only see how
+fast the car goes. The wiggles in @fig-rr are the footprint of both.
+
+::: {.callout-note collapse="true" title="For the curious: the same idea in one line"}
+In our model, the instantaneous heart rate is the baseline rate, minus a vagal
+term, plus a sympathetic term:
+
+$$
+\text{rate}(t) \;=\; \nu_0 \;-\; x_p(t) \;+\; x_s(t).
+$$
+
+Here $x_p$ is the fast vagal-like drive, and $x_s$ the slow sympathetic-like
+drive, both measured as deviations from their usual level. We call them
+"-like" on purpose: they are what the model needs in order to explain the
+beats, not direct measurements of nerve activity. We come back to this in
+Part 5.
+:::
+
+## One number, many stories {#sec-numbers}
+
+How do we usually summarise such a recording? Two numbers dominate the field
+[@taskforce1996heart]:
+
+- **SDNN**, the standard deviation of the gaps: how spread out they are overall.
+- **RMSSD**, a measure of how much each gap differs from the next one: how
+  jumpy the series is from beat to beat.
+
+They are useful, robust and easy to compute. But look at what they ignore.
+@fig-shuffle shows the first five minutes of our recording, as recorded, and
+the very same beats put in a random order.
+
+```{r}
+#| label: fig-shuffle
+#| fig-cap: "The same 5 minutes of heartbeats twice. Top: as recorded. Bottom: the same intervals in random order. Every number that ignores order, such as the average and SDNN, is identical in both."
+set.seed(3)
+x  <- rr[tt <= 300] * 1000
+xs <- sample(x)
+d2 <- rbind(data.table(panel = "As recorded", beat = seq_along(x), rr = x),
+            data.table(panel = "Same beats, shuffled", beat = seq_along(x), rr = xs))
+d2[, panel := factor(panel, levels = c("As recorded", "Same beats, shuffled"))]
+ggplot(d2, aes(beat, rr)) + geom_line(linewidth = 0.3) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "Beat number", y = "Time between beats (ms)")
+```
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Common summaries of the two series of the figure. Mean and SDNN cannot tell them apart. RMSSD notices part of the difference, but not what produces it."
+sdnn  <- function(v) sd(v)
+rmssd <- function(v) sqrt(mean(diff(v)^2))
+tab <- data.frame(
+  Series = c("As recorded", "Same beats, shuffled"),
+  `Mean (ms)` = c(mean(x), mean(xs)),
+  `SDNN (ms)` = c(sdnn(x), sdnn(xs)),
+  `RMSSD (ms)` = c(rmssd(x), rmssd(xs)),
+  check.names = FALSE)
+knitr::kable(tab, digits = 1, align = "lrrr")
+```
+
+The average and SDNN are identical, by construction. RMSSD does notice that
+the shuffled version is jumpier (`r fmt(rmssd(xs))` ms against
+`r fmt(rmssd(x))` ms), because it looks at neighbouring beats. Yet it still
+cannot tell us *why* the recorded series wanders the way it does: slow swells
+that last tens of seconds, riding on small fast ripples. That pattern is the
+trace of two processes with very different speeds, and a person's physiology
+is in the pattern, not only in its size.
+
+## The two questions of this series {#sec-questions}
+
+Everything that follows comes from taking that last sentence seriously.
+
+1. **Can we read the two pedals back from the beats?** If the heartbeat series
+   is the sum of the footprints of a fast process and a slow one, can we
+   separate them again, beat by beat, and say how sure we are? This is what
+   our model **SPARK** does. Parts 2 to 5.
+2. **If we can, what do we do with the result?** A person facing a challenge,
+   such as standing up, exercising or being stressed, is pushed away from rest,
+   and then returns, or does not. How do we describe the push, the return and
+   the places in between? This is what our theory **STATE** is for.
+   Parts 6 and 7.
+
+We build both from the ground up, one idea per post.
+
+::: {.callout-tip title="The short version"}
+The heart's rhythm is steered by a fast brake and a slow accelerator that we
+cannot see directly. Common HRV numbers say how much the rhythm varies, but
+not how it moves. The rest of the series is about recovering the movement.
+:::
+
+::: {.dd-series-nav}
+[[Next · Part 2]{.dd-series-lbl}[Two hands on one pacemaker →]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-next}
+:::

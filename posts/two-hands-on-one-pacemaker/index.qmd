@@ -1,0 +1,152 @@
+---
+title: "Two hands on one pacemaker"
+description: "A fast brake and a slow accelerator. What a time scale is, why a push from one nerve fades in seconds and from the other in minutes, and how random pushes with memory produce the wiggles of a heartbeat series."
+date: 2026-12-12
+categories: [spark-state series, heart rate variability]
+keywords: [time constant, Ornstein–Uhlenbeck, vagal, sympathetic, noise with memory]
+article-type: "Series · Part 2 of 7"
+part: 2
+code-fold: true
+code-summary: "Show the R code"
+---
+
+::: {.dd-series-top}
+Part 2 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+:::
+
+```{r}
+#| label: setup
+#| include: false
+source("R/tema.R")
+library(data.table)
+rec <- readRDS("data/series/reconstruction.rds")   # the simulated 10-minute recording of Part 1, with its true drives
+fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
+tau_p <- 1 / rec$truth$kp; tau_s <- 1 / rec$truth$ks
+```
+
+In [Part 1](../heart-not-a-metronome/index.qmd) we met the two nerves that
+steer the pacemaker of the heart: a fast **vagal** brake and a slow
+**sympathetic** accelerator. Here we make that picture precise enough to
+simulate it. The key idea is one word, **time scale**.
+
+## Pushes that fade {#sec-fade}
+
+Imagine dropping a stone in a pond and, somewhere else, a slow tide coming in.
+Both move the water, but one is gone in a few seconds while the other takes
+hours. Neurotransmitters work like that. When the vagal nerve releases
+acetylcholine onto the pacemaker, the effect appears within a second or two
+and is cleared quickly. When the sympathetic nerve releases noradrenaline, the
+effect rises more gradually and takes tens of seconds, even minutes, to fade
+[@warner1962mathematical; @hennis2024pacemaker].
+
+We measure how fast a push fades with a single number, its **time constant**,
+written $\tau$: the time it takes for a push to shrink to about a third of its
+original size (more exactly to `r fmt(100 * exp(-1))`% of it). After three time
+constants only `r fmt(100 * exp(-3), 1)`% is left, so a push is, for practical
+purposes, gone.
+
+In SPARK we set up the two drives with very different time constants, in the
+ranges physiology suggests: a few seconds for the vagal-like drive and a few
+minutes for the sympathetic-like one [@castilloaguilar2026spark]. In our
+simulated person they are `r fmt(tau_p)` s and `r fmt(tau_s)` s.
+
+```{r}
+#| label: fig-fade
+#| fig-cap: "How a single push fades. The vagal-like push (time constant 4 s) is almost gone after 12 seconds. The sympathetic-like push (time constant 150 s) is still more than half there after 100 seconds. Left: the first 30 seconds. Right: the first 10 minutes."
+mk <- function(tmax, panel) {
+  t <- seq(0, tmax, length.out = 500)
+  rbind(data.table(panel = panel, t = t, size = exp(-t / tau_p), who = "Vagal-like drive (4 s)"),
+        data.table(panel = panel, t = t, size = exp(-t / tau_s), who = "Sympathetic-like drive (150 s)"))
+}
+d <- rbind(mk(30, "First 30 seconds"), mk(600, "First 10 minutes"))
+d[, panel := factor(panel, levels = c("First 30 seconds", "First 10 minutes"))]
+ggplot(d, aes(t, size, linetype = who)) + geom_line(linewidth = 0.6) +
+  facet_wrap(~panel, scales = "free_x") +
+  scale_linetype_manual(values = c("solid", "22")) +
+  labs(x = "Time since the push (seconds)", y = "Size of the push (1 = at the start)")
+```
+
+## Noise with memory {#sec-noise}
+
+Real drives are not single pushes. The brain keeps asking for small changes
+all day long: you breathe, you shift in your chair, your blood pressure
+adjusts, a thought crosses your mind. So each branch receives a continuous
+shower of small random pushes, and each push fades at that branch's own pace.
+
+What results is a very common kind of signal called **noise with memory**.
+Its value now resembles its value a moment ago, because the recent pushes have
+not yet faded, but it keeps wandering because new ones keep arriving. If the
+memory is short, the signal is jittery. If the memory is long, it drifts in
+long, slow swells. (Mathematicians call this an Ornstein–Uhlenbeck process; we
+met it, with its equations, in
+[an earlier post](../ornstein-uhlenbeck/index.qmd).)
+
+::: {.callout-note collapse="true" title="For the curious: the equation"}
+Each drive $x$ follows
+
+$$
+\mathrm{d}x_t = -\frac{1}{\tau}\,x_t\,\mathrm{d}t + \sigma\,\mathrm{d}W_t ,
+$$
+
+a pull back towards its usual level that gets weaker as the drive gets closer
+to it ($-x_t/\tau$), plus random pushes ($\sigma\,\mathrm{d}W_t$). The time
+constant $\tau$ sets the memory; $\sigma$ sets how strong the pushes are, and
+together they set how large the drive typically is.
+:::
+
+@fig-drives shows what the two drives of our simulated person look like, and
+what they add up to.
+
+```{r}
+#| label: fig-drives
+#| fig-cap: "The first five minutes of the simulated person. Top: the effect on heart rate of the fast vagal-like drive (it lowers the rate when it is high). Middle: the effect of the slow sympathetic-like drive (it raises it). Bottom: the heart rate that results from both, the only thing a monitor would show. The top two are in beats per minute away from the usual level."
+s <- rec$sim[t <= 300]
+base_bpm <- mean(60 / rec$sim$rr)
+d <- rbind(
+  data.table(panel = "Effect of the vagal-like drive (fast)", t = s$t, y = -60 * s$x_p),
+  data.table(panel = "Effect of the sympathetic-like drive (slow)", t = s$t, y = 60 * s$x_s),
+  data.table(panel = "Heart rate that results (what we observe)", t = s$t, y = 60 / s$rr))
+d[, panel := factor(panel, levels = unique(panel))]
+ggplot(d, aes(t / 60, y)) + geom_line(linewidth = 0.3) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (minutes)", y = "Beats per minute (change for the drives)")
+```
+
+Two things are worth noticing. First, the fast drive is more variable in
+size than the slow one (its standard deviation is `r fmt(60 * sd(rec$sim$x_p), 1)`
+beats per minute against `r fmt(60 * sd(rec$sim$x_s), 1)`), but it never stays
+anywhere for long. The slow drive is smaller but lingers: it carries the long
+swells. Second, the bottom curve looks like a mixture of both: slow swells
+carrying small fast ripples.
+
+## What we actually see {#sec-see}
+
+The bottom panel of @fig-drives is the only one we get in practice. Nobody can
+read the two upper panels directly in a person. Microneurography, the
+technique that records the sympathetic nerve traffic itself, is invasive and
+technically demanding [@castilloaguilar2026spark].
+
+Looking at the bottom curve, your eye tends to do something natural: it
+assigns the quick ripples to the fast hand and the slow swells to the slow
+hand. That intuition, **separating by speed**, is exactly the starting point of
+SPARK. The remaining question is whether it can be turned into a method that
+is honest about its uncertainty, which is the subject of the next two posts,
+and whether it is *enough*, which is the subject of Part 4.
+
+A caution on realism. Real bodies are messier than our two-drive picture:
+breathing imprints its own rhythm on the heart, blood pressure feeds back on
+it, and other influences exist. SPARK's current version represents only the two
+drives and says so among its limitations [@castilloaguilar2026spark]. We keep
+the picture simple because simple models can be checked.
+
+::: {.callout-tip title="The short version"}
+Each autonomic branch pushes the pacemaker, and each push fades at its own
+speed: seconds for the vagal one, minutes for the sympathetic one. Random
+pushes that fade produce "noise with memory", and the heartbeat series we
+record is the sum of two such signals with different memories.
+:::
+
+::: {.dd-series-nav}
+[[← Part 1]{.dd-series-lbl}[The heart is not a metronome]{.dd-series-ttl}](../heart-not-a-metronome/index.qmd){.dd-series-prev}
+[[Next · Part 3]{.dd-series-lbl}[Reading the drives back from the beats →]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-next}
+:::
