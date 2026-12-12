@@ -180,5 +180,5 @@ Physicians have known for centuries that the pulse is not regular. In 1733 the c
 ::::
 
 ::: {.dd-series-nav}
-[[Next · Part 2]{.dd-series-lbl}[Two hands on one pacemaker →]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-next}
+[[Next · Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-next}
 :::

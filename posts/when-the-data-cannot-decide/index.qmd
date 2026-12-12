@@ -229,5 +229,5 @@ Worrying about whether data can pin down a model is old. In 1902 Jacques Hadamar
 
 ::: {.dd-series-nav}
 [[← Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-prev}
-[[Next · Part 5]{.dd-series-lbl}[Testing the labels against the body →]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-next}
+[[Next · Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-next}
 :::

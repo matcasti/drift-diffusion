@@ -221,5 +221,5 @@ The "bucket that fills until it overflows" has a name in neuroscience: the *inte
 
 ::: {.dd-series-nav}
 [[← Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-prev}
-[[Next · Part 4]{.dd-series-lbl}[When the data cannot decide →]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-next}
+[[Next · Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-next}
 :::

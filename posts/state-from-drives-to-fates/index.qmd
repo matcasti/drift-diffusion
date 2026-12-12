@@ -254,5 +254,5 @@ Two ways of thinking about stability meet in this post. Engineers ask how fast a
 
 ::: {.dd-series-nav}
 [[← Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-prev}
-[[Next · Part 7]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline →]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
+[[Next · Part 7]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
 :::

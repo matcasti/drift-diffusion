@@ -165,5 +165,5 @@ The idea that the heart is held between two opposing nerves is almost two centur
 
 ::: {.dd-series-nav}
 [[← Part 1]{.dd-series-lbl}[The heart is not a metronome]{.dd-series-ttl}](../heart-not-a-metronome/index.qmd){.dd-series-prev}
-[[Next · Part 3]{.dd-series-lbl}[Reading the drives back from the beats →]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-next}
+[[Next · Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-next}
 :::
