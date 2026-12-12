@@ -45,6 +45,21 @@
   var bar = doc.getElementById("dd-progress");
   var hero = doc.querySelector(".dd-hero");
 
+  // El sangrado a pantalla completa de la portada no puede suponer que la
+  // columna esté centrada: entre 768 y unos 850 px el margen izquierdo es mayor
+  // que el derecho y la portada se corría hacia la derecha. Se mide y se corrige.
+  var bleed = function () {
+    if (!hero) return;
+    hero.style.marginLeft = "0px";
+    hero.style.width = doc.documentElement.clientWidth + "px";
+    hero.style.marginLeft = -hero.getBoundingClientRect().left + "px";
+  };
+  if (hero) {
+    bleed();
+    window.addEventListener("resize", bleed);
+    window.addEventListener("load", bleed);
+  }
+
   var ticking = false;
   var paint = function () {
     var max = root.scrollHeight - root.clientHeight;

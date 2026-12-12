@@ -45,6 +45,7 @@ series, is explicit about what holds and what does not.
 
 ```{r}
 #| label: fig-chain
+#| classes: dd-wide
 #| fig-height: 3
 #| fig-cap: "The pipeline in five stages, with the main assumption each one adds. Everything after the first box depends on the assumptions of the boxes before it."
 boxes <- data.table(

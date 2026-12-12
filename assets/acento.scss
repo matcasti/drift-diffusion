@@ -480,6 +480,47 @@ main.content li a {
   }
 }
 
+// --- Portada entre 768 y 850 px: la rejilla de Quarto reserva un margen lateral
+// que aquí no se usa y deja la lista descentrada y recortada por la derecha. ---
+@media (min-width: 768px) and (max-width: 849.98px) {
+  #quarto-content.page-layout-full {
+    grid-template-columns:
+      [screen-start] 2.3rem
+      [screen-start-inset page-start page-start-inset body-start-outset body-start body-content-start] minmax(0, 1fr)
+      [body-content-end body-end body-end-outset page-end-inset page-end screen-end-inset] 2.3rem
+      [screen-end];
+  }
+}
+
+// --- Móvil: cabecera sin puntos huérfanos y figuras con texto menudo desplazables ---
+@media (max-width: 575px) {
+  #title-block-header .dd-jline {
+    .dd-sep {
+      display: none;
+    }
+    .dd-seg {
+      margin: 0 0.35em;
+    }
+  }
+  #title-block-header.quarto-title-block .quarto-title-meta {
+    > div {
+      margin: 0 0.6rem !important;
+    }
+    > div + div::before {
+      display: none;
+    }
+  }
+  // figuras con cajas y rótulos pequeños (clase dd-wide en el bloque de código):
+  // se muestran a un tamaño legible y se desplazan de lado dentro de su recuadro
+  .dd-wide figure > div:first-child {
+    overflow-x: auto;
+  }
+  .dd-wide figure img {
+    min-width: 34rem;
+    max-width: none;
+  }
+}
+
 @media print {
   body::before,
   .dd-scroll {
