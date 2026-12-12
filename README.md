@@ -31,9 +31,9 @@ posts/<slug>/index.qmd   entradas
 _es-backup/              versión en español archivada (Quarto la ignora)
 R/tema.R                 tema de ggplot2 y opciones de knitr compartidas
 R/spark/  R/state/       código de SPARK y de STATE copiado de sus repositorios (MIT)
-R/series/compute.R       cálculos pesados de la serie SPARK & STATE → data/series/
+R/series/compute.R       cálculos pesados de las series SPARK y STATE → data/series/
 data/series/             resultados guardados que leen esas entradas (se versionan)
-spark-state.qmd          página índice de la serie «SPARK & STATE» (7 entradas)
+spark.qmd  state.qmd      páginas índice de las series «SPARK» (modelo, 5 entradas) y «STATE» (teoría, 2 entradas)
 references.bib           bibliografía común a todas las entradas
 assets/
   base.scss              todo el diseño (tipografía, código, tablas, portada…)
@@ -49,9 +49,14 @@ _freeze/                 resultados de R ya calculados (se versiona)
 .github/workflows/       publicación automática en GitHub Pages
 ```
 
-## La serie SPARK & STATE
+## Las series SPARK y STATE
 
-Siete entradas (`posts/heart-not-a-metronome` … `posts/spark-meets-state`) explican, de menos a más y para público no matemático, el modelo SPARK y la teoría STATE. Comparten `categories: [spark-state series, …]`, el campo `part` (que ordena el listado cuando comparten fecha) y `article-type: "Series · Part n of 7"` (que sale en la cabecera). Las cifras de los textos salen de `data/series/*.rds`, que genera `Rscript R/series/compute.R` (unos 20 minutos; ver `R/series/README.md`); las entradas solo leen y dibujan, así que renderizan rápido. Los resultados publicados de los dos artículos se citan, no se recalculan, y cada entrada lo dice.
+Siete entradas, en dos series, explican de menos a más y para público no matemático el modelo SPARK y la teoría STATE:
+
+- **SPARK** (el modelo), 5 entradas: `heart-not-a-metronome` … `testing-labels-against-the-body`. Llevan `categories: [SPARK series, …]` y `article-type: "SPARK series · Part n of 5"`. Índice: `spark.qmd` (con alias desde la antigua `spark-state.html`).
+- **STATE** (la teoría), 2 entradas: `state-from-drives-to-fates` y `spark-meets-state`. Llevan `categories: [STATE series, …]` y `article-type: "STATE series · Part n of 2"`. Índice: `state.qmd`.
+
+Todas llevan el campo `part` (que ordena el listado cuando comparten fecha). Para añadir una serie nueva: página índice propia, una entrada nueva en `menu:` de `_quarto.yml` y la misma estructura de cabecera (`.dd-series-top`) y pie (`.dd-series-nav`) en sus entradas. Las cifras de los textos salen de `data/series/*.rds`, que genera `Rscript R/series/compute.R` (unos 20 minutos; ver `R/series/README.md`); las entradas solo leen y dibujan, así que renderizan rápido. Los resultados publicados de los dos artículos se citan, no se recalculan, y cada entrada lo dice.
 
 ## Escribir una entrada
 

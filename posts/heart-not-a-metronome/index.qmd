@@ -2,16 +2,16 @@
 title: "The heart is not a metronome"
 description: "A beat every 0.8 seconds? Not quite. Why the time between heartbeats keeps changing, what two nerves have to do with it, and why one summary number cannot capture the pattern."
 date: 2026-11-16
-categories: [spark-state series, heart rate variability]
+categories: [SPARK series, heart rate variability]
 keywords: [heart rate variability, RR interval, autonomic nervous system, vagal, sympathetic]
-article-type: "Series · Part 1 of 7"
+article-type: "SPARK series · Part 1 of 5"
 part: 1
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 1 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+Part 1 of 5 · [The SPARK series](../../spark.qmd)
 :::
 
 :::: {.dd-epigraph}
@@ -149,21 +149,21 @@ that last tens of seconds, riding on small fast ripples. That pattern is the
 trace of two processes with very different speeds, and a person's physiology
 is in the pattern, not only in its size.
 
-## The two questions of this series {#sec-questions}
+## The two questions behind this work {#sec-questions}
 
 Everything that follows comes from taking that last sentence seriously.
 
 1. **Can we read the two pedals back from the beats?** If the heartbeat series
    is the sum of the footprints of a fast process and a slow one, can we
    separate them again, beat by beat, and say how sure we are? This is what
-   our model **SPARK** does. Parts 2 to 5.
+   our model **SPARK** does, and it is what the rest of this series is about.
 2. **If we can, what do we do with the result?** A person facing a challenge,
    such as standing up, exercising or being stressed, is pushed away from rest,
    and then returns, or does not. How do we describe the push, the return and
-   the places in between? This is what our theory **STATE** is for.
-   Parts 6 and 7.
+   the places in between? This is what our theory **STATE** is for. It has its own, shorter
+   [series](../../state.qmd), to read after this one.
 
-We build both from the ground up, one idea per post.
+We start with SPARK and build it from the ground up, one idea per post.
 
 ::: {.callout-tip title="The short version"}
 The heart's rhythm is steered by a fast brake and a slow accelerator that we

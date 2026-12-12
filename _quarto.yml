@@ -28,8 +28,10 @@ website:
         href: index.qmd
       - text: "Series"
         menu:
-          - text: "SPARK & STATE"
-            href: spark-state.qmd
+          - text: "SPARK · the model"
+            href: spark.qmd
+          - text: "STATE · the theory"
+            href: state.qmd
       - text: "About"
         href: about.qmd
       - icon: rss

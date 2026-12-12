@@ -1,5 +1,5 @@
 # ==============================================================================
-# Heavy computations behind the SPARK & STATE series (posts/spark-state-*).
+# Heavy computations behind the SPARK and STATE series.
 # Run from the project root:  Rscript R/series/compute.R
 # Results go to data/series/*.rds; the posts only read and draw them, so rendering stays fast.
 # Everything is simulated (known truth) and seeded. Takes about 20 minutes.

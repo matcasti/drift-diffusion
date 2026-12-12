@@ -2,16 +2,16 @@
 title: "Testing the labels against the body"
 description: "'Vagal-like' and 'sympathetic-like' are labels the model has to earn. Four tests with real recordings (tilting, exercise, ageing and drugs) and what each one did and did not show."
 date: 2026-12-06
-categories: [spark-state series, heart rate variability]
+categories: [SPARK series, heart rate variability]
 keywords: [validation, pharmacological blockade, head-up tilt, exercise recovery, ageing]
-article-type: "Series · Part 5 of 7"
+article-type: "SPARK series · Part 5 of 5"
 part: 5
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 5 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+Part 5 of 5 · [The SPARK series](../../spark.qmd)
 :::
 
 :::: {.dd-epigraph}
@@ -180,5 +180,5 @@ To find out what a label means, physiologists have long switched parts of the ne
 
 ::: {.dd-series-nav}
 [[← Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-prev}
-[[Next · Part 6]{.dd-series-lbl}[STATE: from drives to fates]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-next}
+[[Next series · STATE]{.dd-series-lbl}[STATE: from drives to fates]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-next}
 :::

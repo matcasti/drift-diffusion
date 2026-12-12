@@ -2,16 +2,16 @@
 title: "Reading the drives back from the beats"
 description: "How a pacemaker turns drives into beats, and how a running best guess with honest error bars can run the film backwards, beat by beat, without windows."
 date: 2026-11-30
-categories: [spark-state series, heart rate variability]
+categories: [SPARK series, heart rate variability]
 keywords: [integrate-and-fire, Kalman filter, state-space model, latent drives, uncertainty]
-article-type: "Series · Part 3 of 7"
+article-type: "SPARK series · Part 3 of 5"
 part: 3
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 3 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+Part 3 of 5 · [The SPARK series](../../spark.qmd)
 :::
 
 :::: {.dd-epigraph}

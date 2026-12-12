@@ -1,0 +1,44 @@
+---
+title: "The STATE series"
+description: "Two posts on STATE, a theory of how to describe a person's response to a challenge and their recovery from it, and how it connects, step by step, to the SPARK model."
+toc: false
+number-sections: false
+---
+
+**STATE** is a theory. Suppose we can follow the two drives of the heart, beat
+by beat, as the [SPARK series](spark.qmd) shows. What do we do with them? STATE
+describes where a person's physiology sits, how far a challenge pushes it, and
+whether and how it comes back. It says what to ask of the drives, and what
+would show the theory wrong.
+
+You do not need mathematics to follow it, nor to have read the SPARK series
+first, although it helps. The posts use pictures and analogies first and keep
+the equations in folded boxes. Every figure is drawn from simulated data, so the
+truth is known, and the numbers quoted from the papers are marked as such. The R
+code behind each figure is one click away.
+
+## The two parts
+
+1. **[STATE: from drives to fates](posts/state-from-drives-to-fates/index.qmd).**
+   Trajectories, valleys and recovery: why two systems that look the same at
+   rest and at peak can have very different fates.
+2. **[SPARK meets STATE: the whole pipeline](posts/spark-meets-state/index.qmd).**
+   From a recording of heartbeats to a profile of response and recovery, step
+   by step, with its limits.
+
+## Background
+
+The [SPARK series](spark.qmd) builds the measurement side in five posts, from the
+first heartbeat to the tests of what the model's labels are worth.
+
+## Where it comes from
+
+STATE: Castillo-Aguilar, Mabe-Castro and Núñez-Espinosa, bioRxiv preprint,
+<https://doi.org/10.64898/2026.11.02.763675>; code at
+<https://github.com/matcasti/STATE-paper> [@castilloaguilar2026state]. The
+second part also uses SPARK [@castilloaguilar2026spark].
+
+Both are research manuscripts. Neither has been used here as a clinical tool, and
+these posts are explanations, not medical advice. The code copied from the two
+repositories (MIT licence) lives in `R/spark/` and `R/state/` of this site, so
+everything can be rerun.

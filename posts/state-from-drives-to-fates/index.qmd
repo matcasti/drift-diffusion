@@ -2,16 +2,16 @@
 title: "STATE: from drives to fates"
 description: "Beyond 'how much does it vary?': trajectories, valleys and recovery. Why two systems that look alike at rest and at peak response can have very different fates, and what that means for how we should study stress and resilience."
 date: 2026-12-09
-categories: [spark-state series, heart rate variability]
+categories: [STATE series, heart rate variability]
 keywords: [resilience, recovery, dynamical systems, bistability, autonomic space, stress reactivity]
-article-type: "Series · Part 6 of 7"
+article-type: "STATE series · Part 1 of 2"
 part: 6
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 6 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+Part 1 of 2 · [The STATE series](../../state.qmd)
 :::
 
 :::: {.dd-epigraph}
@@ -34,9 +34,10 @@ p   <- en$p; mA <- en$mA; mB <- en$mB
 fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
 ```
 
-So far we have been about **measurement**: how to read two hidden drives off
-a series of heartbeats. This post is about **meaning**. Suppose we have those
-drives, beat by beat. What do we do with them? Our theory **STATE** (a Systems
+The [SPARK series](../../spark.qmd) was about **measurement**: how to read two
+hidden drives off a series of heartbeats. This series is about **meaning**.
+(You can start here without having read it: we explain the two drives as we
+need.) Suppose we have those drives, beat by beat. What do we do with them? Our theory **STATE** (a Systems
 Theory of cardiac-Autonomic Trajectories and Equilibria) is an answer
 [@castilloaguilar2026state].
 
@@ -253,6 +254,6 @@ Two ways of thinking about stability meet in this post. Engineers ask how fast a
 ::::
 
 ::: {.dd-series-nav}
-[[← Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-prev}
-[[Next · Part 7]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
+[[← Background]{.dd-series-lbl}[The SPARK series]{.dd-series-ttl}](../../spark.qmd){.dd-series-prev}
+[[Next · Part 2]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
 :::

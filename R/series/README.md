@@ -1,4 +1,4 @@
-# Computations behind the SPARK & STATE series
+# Computations behind the SPARK and STATE series
 
 `compute.R` runs the heavy parts once (about 20 minutes) and saves them to `data/series/`; the posts only read those files and draw them, so rendering stays fast and `_freeze/` stays valid.
 

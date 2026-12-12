@@ -2,16 +2,16 @@
 title: "When the data cannot decide"
 description: "The same heartbeats can be explained by different pairs of drives. Why, when this happens even in principle, how it shows up in practice, and the guard rails SPARK adds to get a single answer, at a cost."
 date: 2026-12-03
-categories: [spark-state series, heart rate variability]
+categories: [SPARK series, heart rate variability]
 keywords: [identifiability, priors, likelihood ridge, spectral anchor, regularisation]
-article-type: "Series · Part 4 of 7"
+article-type: "SPARK series · Part 4 of 5"
 part: 4
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 4 of 7 · [The SPARK & STATE series](../../spark-state.qmd)
+Part 4 of 5 · [The SPARK series](../../spark.qmd)
 :::
 
 :::: {.dd-epigraph}
