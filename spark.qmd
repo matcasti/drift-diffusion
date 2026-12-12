@@ -15,10 +15,9 @@ first heartbeat to the checks that tell us what the model can and cannot claim.
 You do not need mathematics to follow it. Each post starts from the previous
 one, uses pictures and analogies first, and keeps the equations in folded
 boxes for the curious. Every figure is drawn from simulated data, so that the
-truth is known and we can check the method against it, with one exception:
-Part 5 plots results from real recordings, quoted from the SPARK paper. The R
-code behind each figure is one click away, and wherever we quote results from
-the paper, we say so.
+truth is known and every claim can be checked against it. Nothing here rests on
+numbers quoted from a paper: each idea is built, and then tested, on this site,
+with the R code behind each figure one click away.
 
 ## The five parts
 
@@ -35,8 +34,8 @@ the paper, we say so.
    Why the same heartbeats can be explained in several ways, and what
    guard rails SPARK adds, at what cost.
 5. **[Testing the labels against the body](posts/testing-labels-against-the-body/index.qmd).**
-   Tilting, exercise, ageing and drugs: what the model got right, and what it
-   did not.
+   Virtual drugs, standing up, and two bodies with identical heartbeats: what a
+   label can mean, and what it cannot.
 
 ## What comes next
 

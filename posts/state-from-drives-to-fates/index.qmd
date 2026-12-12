@@ -31,6 +31,7 @@ source("R/state/state-lib.R")                       # the STATE simulation code,
 library(data.table)
 en  <- readRDS("data/series/state_ensemble.rds")    # 2000 replicates of each system (computed by R/series/compute.R)
 p   <- en$p; mA <- en$mA; mB <- en$mB
+push <- readRDS("data/series/labs.rds")$push        # the same two systems under smaller and larger pushes (R/series/experiments.R)
 fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
 ```
 
@@ -195,6 +196,51 @@ ggplot(bd, aes(t)) +
   labs(x = "Time (seconds)", y = "Distance from rest (arbitrary units)")
 ```
 
+## Push harder, or softer {#sec-push}
+
+The two systems gave the same peak because we chose one particular push. What
+if the challenge had been gentler, or stronger? We ran both systems again with
+pushes from half to twice the original size, 400 replicates each.
+
+```{r}
+#| label: fig-push
+#| fig-cap: "The same two systems under pushes of different size (1 = the push used above). Left: median peak distance from rest. Right: share of replicates that return to rest and stay there. Solid: System A (one valley). Dashed: System B (two valleys)."
+pp <- rbind(data.table(panel = "Peak distance from rest", u = push$u, system = push$system, y = push$Dmax),
+            data.table(panel = "Returned to rest (%)", u = push$u, system = push$system, y = 100 * push$returned))
+pp[, system := factor(system, levels = c("A", "B"), labels = c("System A (one valley)", "System B (two valleys)"))]
+pp[, panel := factor(panel, levels = unique(panel))]
+ggplot(pp, aes(u, y, linetype = system)) +
+  geom_line(linewidth = 0.6) + geom_point(size = 1.6) +
+  facet_wrap(~panel, scales = "free_y") +
+  scale_linetype_manual(values = c("solid", "dashed"), name = NULL) +
+  labs(x = "Size of the push (1 = the push used above)", y = NULL) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#| label: stats-push
+#| include: false
+pk <- function(s, x) push[system == s & abs(u - x) < 1e-9, Dmax]
+umax <- max(push$u); umin <- min(push$u)
+```
+
+The peaks tell a story that depends entirely on the push. At half the
+original push, B's peak is `r fmt(pk("B", umin) / pk("A", umin), 2)` times A's,
+so B looks *more* reactive. At the original push they coincide. At twice the
+push, B's peak is only `r fmt(pk("B", umax) / pk("A", umax), 2)` times A's, so B
+looks *less* reactive. The same two systems, compared by the same descriptor,
+rank in opposite orders depending on how hard we pushed.
+
+The fates, on the other hand, never change their verdict. A returns in
+`r fmt(100 * min(push[system == "A", returned]))`% of replicates at every push
+size. B returns in only `r fmt(100 * min(push[system == "B", returned]))`% to
+`r fmt(100 * max(push[system == "B", returned]))`%, whatever the push: even the
+gentlest push here is usually enough to tip it over its low ridge. A single
+push size is a single slice through very different behaviour, and the peak is
+the descriptor most at the mercy of that slice. That is why STATE asks for more
+than one intensity, and for the recovery to be measured as carefully as the
+reaction.
+
 ## What this does and does not show {#sec-meaning}
 
 This is a *thought experiment*, and it is worth being careful about what it
@@ -213,29 +259,30 @@ proves.
   because the baseline window is short. System B takes, on average, about
   `r fmt(en$T_nom)` seconds to wander to its second valley at this noise level,
   much longer than the 25-second baseline here. Record long enough and it
-  would give itself away. The peaks also coincide only at this push size: at
-  other sizes the bistable system's peak can be up to 2.8 times larger
-  [@castilloaguilar2026state].
+  would give itself away. The peaks also coincide only at one push size, as
+  we just saw.
 - **"Recovered" is a choice.** Change the tolerance, the dwell time or the
   horizon and the numbers change. That is why STATE says to fix them
   beforehand.
 
 ## Four ways to be wrong {#sec-hypotheses}
 
-A theory is only worth having if it can fail. STATE states four hypotheses,
-each with the result that would count against it:
+A theory is only worth having if it can fail. STATE makes four claims, and
+for each one we can say in advance what result would count against it:
 
-| Hypothesis | In plain words | It would be refuted if |
+| Claim | In plain words | It would be refuted if |
 |:--|:--|:--|
 | H1 | Dynamic descriptors carry information that static HRV summaries do not | Adding them improves prediction of an outcome by no more than a useful margin |
 | H2 | Similar baseline HRV does not mean similar response to a challenge | People matched on baseline HRV differ in response no more than the same person differs between repeats |
 | H3 | The descriptors are reproducible within a person | They do not repeat reliably between assessments under the same protocol |
 | H4 | Specific dynamical properties predict later physiological or clinical states | They add nothing out of sample, beyond static HRV and clinical data |
 
-: The four hypotheses of STATE [@castilloaguilar2026state]. {#tbl-hyp}
+: Four testable claims, and what would refute each. {#tbl-hyp}
 
-None of the four has been established. They define the research programme, and
-the next post asks how far we can currently get with one practical piece of it.
+None of the four has been established, and none can be settled by simulation:
+they need people followed over time. What simulation *can* do is check whether
+the measuring chain is good enough to test them, which is the subject of the
+next post.
 
 ::: {.callout-tip title="The short version"}
 STATE treats the two drives as a point moving through a landscape. A person is

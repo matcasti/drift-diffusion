@@ -54,10 +54,11 @@ original size (more exactly to `r fmt(100 * exp(-1))`% of it). After three time
 constants only `r fmt(100 * exp(-3), 1)`% is left, so a push is, for practical
 purposes, gone.
 
-In SPARK we set up the two drives with very different time constants, in the
-ranges physiology suggests: a few seconds for the vagal-like drive and a few
-minutes for the sympathetic-like one [@castilloaguilar2026spark]. In our
-simulated person they are `r fmt(tau_p)` s and `r fmt(tau_s)` s.
+So we give the two drives very different time constants, following the
+chemistry above: a few seconds for the vagal-like drive, whose messenger is
+cleared almost at once, and a few minutes for the sympathetic-like one, whose
+messenger lingers. In our simulated person they are `r fmt(tau_p)` s and
+`r fmt(tau_s)` s.
 
 ```{r}
 #| label: fig-fade
@@ -132,8 +133,8 @@ carrying small fast ripples.
 
 The bottom panel of @fig-drives is the only one we get in practice. Nobody can
 read the two upper panels directly in a person. Microneurography, the
-technique that records the sympathetic nerve traffic itself, is invasive and
-technically demanding [@castilloaguilar2026spark].
+technique that records the sympathetic nerve traffic itself, needs a fine
+needle in a nerve and is rarely available.
 
 Looking at the bottom curve, your eye tends to do something natural: it
 assigns the quick ripples to the fast hand and the slow swells to the slow
@@ -144,9 +145,9 @@ and whether it is *enough*, which is the subject of Part 4.
 
 A caution on realism. Real bodies are messier than our two-drive picture:
 breathing imprints its own rhythm on the heart, blood pressure feeds back on
-it, and other influences exist. SPARK's current version represents only the two
-drives and says so among its limitations [@castilloaguilar2026spark]. We keep
-the picture simple because simple models can be checked.
+it, and other influences exist. Our two-drive picture leaves them out on
+purpose. We keep it simple because simple models can be checked, and later in
+the series we will add one of those missing rhythms back and see what breaks.
 
 ::: {.callout-tip title="The short version"}
 Each autonomic branch pushes the pacemaker, and each push fades at its own

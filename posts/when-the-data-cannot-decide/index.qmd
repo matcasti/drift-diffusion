@@ -29,6 +29,7 @@ John von Neumann, as recalled by Enrico Fermi to Freeman Dyson, 1953 [@dyson2004
 source("R/tema.R")
 library(data.table)
 ms   <- readRDS("data/series/multistart.rds")   # many fits of simulated recordings (computed by R/series/compute.R)
+lab  <- readRDS("data/series/labs.rds")         # guard rails tested inside and outside their range (R/series/experiments.R)
 show <- ms$showcase; reps <- ms$replicates
 fmt  <- function(x, d = 0) format(round(x, d), nsmall = d)
 ```
@@ -72,12 +73,13 @@ ggplot(d, aes(lag, acf, linetype = kind)) + geom_line(linewidth = 0.6) +
   labs(x = "Time between the two moments compared (seconds)", y = "Similarity to itself (1 = identical)")
 ```
 
-In the language of our theory STATE, this is a mathematical result: if the two
-limbs are uncoupled and share a time scale, their contributions cannot be
-separated from the heartbeat signal **however long the recording**; if they act
-on different time scales (or influence each other), they can be separated in
-principle [@castilloaguilar2026state]. It formalises an old caution that
-heart period alone cannot locate a person in "autonomic space"
+The figure is the whole argument, and it can be made exact. The beats only
+ever show us how the *sum* of the drives resembles itself over time. If the two
+drives are independent and fade at the same speed, that resemblance has exactly
+the shape of a single drive, so no amount of recording can split them: the
+information is not there. If they fade at different speeds, the resemblance
+bends, and the bend carries the split. This is a modern form of an old caution
+that heart period alone cannot locate a person in "autonomic space"
 [@berntson1991autonomic].
 
 That is why Part 2 insisted on time scales. The fast and slow drives are
@@ -95,8 +97,8 @@ one bottom. In a poorly identified one you find a long flat-bottomed valley, a
 lot.
 
 We can see this by brute force. We took the simulated recording of Parts 1 to 3
-and asked an unconstrained version of the model (the manuscript calls it M0,
-"RR alone") to fit it from `r nrow(show[spec == "M0"])` random starting points,
+and asked an unconstrained version of the model (we call it M0, "the beats
+alone") to fit it from `r nrow(show[spec == "M0"])` random starting points,
 and then did the same with SPARK's full model, M3. If the answer is
 well-determined, every start should end at the same place.
 
@@ -155,10 +157,7 @@ knitr::kable(tab, digits = c(0, 1, 0, 2, 2), align = "lrrrr")
 
 On these simulated recordings the pattern repeats: without guard rails
 several different answers appear and some starts collapse; with them, there is
-essentially one answer, closer to the truth. In the real recordings of the
-SPARK manuscript (150 of them), the median number of distinct solutions fell
-from 23.5 to 1.0, and the share of fits where one drive absorbed everything
-fell from 75% to 4% [@castilloaguilar2026spark].
+essentially one answer, closer to the truth.
 
 ## The guard rails {#sec-rails}
 
@@ -173,7 +172,7 @@ beats cannot supply by themselves.
 | Spectral anchor | Shares the total variance between the two drives according to how much of the recording's wiggling is fast versus slow | Drug-blockade studies show fast rhythms are mostly vagal [@Akselrod1981] |
 | Jitter prior | Limits how much of the variation can be blamed on timing noise in the sensors | Stops the "noise" from swallowing the drives |
 
-: SPARK's identification structure, in plain words [@castilloaguilar2026spark]. {#tbl-rails}
+: SPARK's guard rails, in plain words. {#tbl-rails}
 
 The most consequential one is the **spectral anchor**. It fixes the ratio of the
 variances of the two drives, a quantity the beats alone barely determine. Think
@@ -183,33 +182,89 @@ sensible.
 
 ## What the guard rails buy, and what they cost {#sec-cost}
 
-They buy **one answer instead of many**. They have three costs, and we think
-every user of such a model should know them.
+They buy **one answer instead of many**. They also have three costs, and each
+one can be seen with an experiment.
 
-1. **A slightly worse fit to the beats.** In the 150 real recordings, the
-   best RR prediction error rose from 1.0 ms without the guard rails to 3.4 ms with them
-   [@castilloaguilar2026spark]. Small in absolute terms; and a model that
-   fits a bit worse in exchange for a unique, plausible answer is a fair deal,
-   as long as we say so.
-2. **They can hurt when they are wrong.** In simulations, when the true time
-   constants lay inside the prior ranges, the slow time constant was recovered
-   far better with the guard rails (a typical error factor of about 1.2) than
-   without them (about 4); when the truth lay outside, the advantage shrank
-   (about 2.7 versus 3.7). A guard rail
-   helps when it fits the situation and pushes the wrong way when it does not.
-   (Errors are medians of the absolute log-error, exponentiated.)
-3. **The split is a choice, not a finding.** Removing the spectral anchor
-   changed the share of variance attributed to the fast drive by about 0.37 on
-   average; other settings moved it by 0.1 to 0.2. The *direction and timing*
-   of the reconstructed states were very robust (correlation of at least 0.99
-   across those settings), but *how much* of a given change belongs to each drive
-   depends on the anchor.
+```{r}
+#| label: stats-cost
+#| include: false
+rm0 <- tab[[5]][1]; rm3 <- tab[[5]][2]
+pr <- copy(lab$priors)
+pr[, `:=`(e0 = exp(abs(log(tau_s_M0 / true_tau_s))), e3 = exp(abs(log(tau_s_M3 / true_tau_s))))]
+ef <- pr[, .(e0 = median(e0, na.rm = TRUE), e3 = median(e3, na.rm = TRUE), m3 = median(tau_s_M3, na.rm = TRUE)), by = where]
+an <- lab$anchor[, .(true = share_true[1], anchor = median(share_anchor)), by = lp_true]
+```
+
+**1. A slightly worse fit to the beats.** Look again at the last column of
+@tbl-reps: the typical error in predicting each beat interval was
+`r fmt(rm0, 2)` ms without guard rails and `r fmt(rm3, 2)` ms with them. A model
+held to physiological expectations fits a little worse than one allowed to do
+anything. That is a fair price for a single, plausible answer, as long as we
+say so.
+
+**2. They pull towards what they expect.** A guard rail is a bet about where the
+truth lies. To see what happens when the bet is wrong, we simulated
+`r nrow(pr[where == "inside"])` recordings whose slow time constant lies inside
+the range the guard rails expect (100 to 300 seconds), and
+`r nrow(pr[where == "outside"])` whose slow time constant is much shorter, 25 to
+50 seconds, and fitted each one with and without guard rails.
+
+```{r}
+#| label: fig-pull
+#| fig-cap: "Estimated against true slow time constant, for recordings whose truth lies inside the guard rails' expected range (shaded) or well below it. Open circles: no guard rails (best of five starts). Filled circles: with guard rails. The diagonal is a perfect estimate. Logarithmic axes."
+pp <- rbind(pr[, .(where, truth = true_tau_s, est = tau_s_M0, model = "No guard rails")],
+            pr[, .(where, truth = true_tau_s, est = tau_s_M3, model = "With guard rails")])
+ggplot(pp, aes(truth, est)) +
+  annotate("rect", xmin = 0, xmax = Inf, ymin = 100, ymax = 300, fill = "grey88") +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey45") +
+  geom_point(aes(shape = model), size = 2) +
+  scale_shape_manual(values = c(1, 16), name = NULL) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "True slow time constant (s)", y = "Estimated (s)") +
+  theme(legend.position = "top")
+```
+
+When the truth is where the guard rails expect it, they help enormously: the
+typical estimate was off by a factor of `r fmt(ef[where == "inside", e3], 1)`
+with them and `r fmt(ef[where == "inside", e0], 1)` without. When the truth lies
+outside, they drag every answer back into their range (the estimates sit around
+`r fmt(ef[where == "outside", m3])` seconds whatever the truth), and they do
+worse than no guard rails at all: off by a factor of
+`r fmt(ef[where == "outside", e3], 1)` against `r fmt(ef[where == "outside", e0], 1)`.
+A guard rail is only as good as the bet it encodes.
+
+**3. The split is a choice, not a finding.** The spectral anchor decides how much
+of the total variability belongs to each drive. To see how much the beats have
+to say about that, we simulated recordings in which the fast drive's true share
+of the variability ranged from a third to nine tenths, and asked the anchor what
+it thought.
+
+```{r}
+#| label: fig-anchor
+#| fig-cap: "The fast drive's share of the total variability: true (horizontal axis) against what the spectral anchor assigns (vertical axis), four recordings per value. The dashed diagonal is where the anchor would follow the truth."
+ggplot(lab$anchor, aes(share_true, share_anchor)) +
+  geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey45") +
+  geom_point(size = 1.8, position = position_jitter(width = 0.008, height = 0, seed = 2)) +
+  coord_equal(xlim = c(0.25, 0.95), ylim = c(0.25, 0.95)) +
+  labs(x = "True share of the fast drive", y = "Share assigned by the anchor")
+```
+
+The answer is nearly flat. Whether the fast drive truly carried
+`r fmt(100 * min(an$true))`% or `r fmt(100 * max(an$true))`% of the variability, the
+anchor gave it between `r fmt(100 * min(lab$anchor$share_anchor))`% and
+`r fmt(100 * max(lab$anchor$share_anchor))`%. The anchor reads the recording's
+rhythm through a rule tuned to typical physiology, and our simulated people
+were built without that physiology, so the rule had nothing to follow. In a
+real person the rule may well be closer to the truth, but the experiment shows
+where the number comes from: **how big each drive is, relative to the other, is
+decided mostly by an assumption, not by the beats.** Their timing and direction,
+which Part 3 showed are recovered well, are on much firmer ground.
 
 The lesson to carry forward: **reducing ambiguity is not the same as being
 right.** The guard rails turn an unanswerable question into an answerable one
 by adding assumptions, and the honest way to use the answer is to remember
-that it is conditional on them. That is why the next post tests the answers
-against the body.
+that it is conditional on them. That is why the next post puts the labels to
+the test.
 
 ::: {.callout-tip title="The short version"}
 Two drives with the same speed cannot be told apart from the heartbeats,

@@ -14,8 +14,8 @@ would show the theory wrong.
 You do not need mathematics to follow it, nor to have read the SPARK series
 first, although it helps. The posts use pictures and analogies first and keep
 the equations in folded boxes. Every figure is drawn from simulated data, so the
-truth is known, and the numbers quoted from the papers are marked as such. The R
-code behind each figure is one click away.
+truth is known, and nothing rests on numbers quoted from a paper. The R code
+behind each figure is one click away.
 
 ## The two parts
 

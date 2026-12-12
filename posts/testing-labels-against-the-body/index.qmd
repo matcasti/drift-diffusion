@@ -1,9 +1,9 @@
 ---
 title: "Testing the labels against the body"
-description: "'Vagal-like' and 'sympathetic-like' are labels the model has to earn. Four tests with real recordings (tilting, exercise, ageing and drugs) and what each one did and did not show."
+description: "'Vagal-like' and 'sympathetic-like' are labels the model has to earn. Three experiments in a virtual laboratory, where the truth is known: switching each drive off with a drug, standing up, and two bodies that produce exactly the same heartbeats."
 date: 2026-12-06
 categories: [SPARK series, heart rate variability]
-keywords: [validation, pharmacological blockade, head-up tilt, exercise recovery, ageing]
+keywords: [validation, pharmacological blockade, head-up tilt, negative control, interpretation]
 article-type: "SPARK series · Part 5 of 5"
 part: 5
 code-fold: true
@@ -28,146 +28,216 @@ Francis Bacon, *Novum Organum*, Book II, 1620
 #| include: false
 source("R/tema.R")
 library(data.table)
+lab <- readRDS("data/series/labs.rds")              # simulated experiments (R/series/experiments.R)
+rec <- readRDS("data/series/reconstruction.rds")    # the recording of Parts 1 to 3, with its SPARK fit
+fmt <- function(x, d = 0) format(round(x, d), nsmall = d)
 ```
 
-Up to now everything was simulated, so we knew the truth. This post is
-different: it reports how SPARK behaved on **real recordings**, taken from the
-SPARK manuscript [@castilloaguilar2026spark]. We did not recompute any of
-these numbers here (the recordings are not part of this site), we quote them,
-and we say clearly what each test can and cannot tell.
+Parts 1 to 4 built a model that splits a stream of heartbeats into a fast
+drive and a slow drive. Along the way we called them "vagal-like" and
+"sympathetic-like". But the model has never seen a nerve. All it knows is that
+one process is quick and the other is slow, and that together they explain the
+beats. **How would we find out whether those names are deserved?**
+
+Physiologists have three classic moves for questions like this: switch a nerve
+off with a drug and see what disappears; provoke a response whose direction is
+known in advance; and ask whether a different story could have produced the
+same data. We run all three in a virtual laboratory. Because every person in it
+is simulated, we know the true answer each time, and we can see exactly where
+the model is right, where it is wrong, and why.
 
 ## Labels have to be earned {#sec-labels}
 
-When SPARK reports a fast "vagal-like" drive and a slow "sympathetic-like" one,
-those names are an *interpretation*. What the model actually knows is a fast
-process and a slow process that, together, explain the beats. Nothing in the
-mathematics says the fast one is the vagus nerve. So we ask: **does the model
-behave the way the body behaves?** We ran four tests, from weakest to
-strongest.
+A label is a promise about behaviour. If the fast drive really is the vagal
+brake, then anything that removes the vagal brake should remove the fast drive,
+and nothing else should. If the slow drive really is the sympathetic
+accelerator, the same should hold for it. The tests below check those promises
+one at a time, from the most direct to the most uncomfortable.
 
-## Test 1: standing up {#sec-tilt}
+## Experiment 1: virtual drugs {#sec-drugs}
 
-On a tilt table, a person lying flat is tipped upright. We know what
-physiology expects: the vagal brake lifts quickly, and the sympathetic
-accelerator engages more slowly, so the heart speeds up. We analysed 40 tilts
-in 10 recordings from a public database (PRCP).
-
-- In **10 of 10 recordings** the vagal-like state fell and the sympathetic-like
-  state rose, which is the expected pattern (exact 95% interval 69% to 100%).
-- The sympathetic-like response started a median of 11 seconds after the
-  vagal-like one.
-- As a **negative control**, we ran the same comparison on two halves of each
-  tilt's *resting* baseline, where nothing happens. The expected pattern
-  appeared in 13 of 40 baselines (32%; 95% interval 19% to 49%), against 39
-  of 40 actual tilts (98%; 87% to 100%).
-
-That negative control matters: it tells us the pattern does not appear just
-because of the way we look. But note the limits: ten recordings, events partly
-detected from the same heartbeat series, and, because heart rate necessarily
-rises when you stand, the *total* change is fixed by the beats. What the model
-decides is how to split that change between the two drives. This is a test of
-coherence, not proof that the drives correspond to the two nerves
-[@castilloaguilar2026spark].
-
-## Test 2: exercise and recovery {#sec-exercise}
-
-In 263 short step-test recordings (rest, exercise, recovery) both drives moved
-in the expected directions: the vagal-like drive fell and the sympathetic-like
-drive rose as heart rate climbed by a median of 40 beats per minute. The
-**recovery** of the vagal-like drive was quick (median 42 seconds to recover
-90% of its excursion), and that of the sympathetic-like drive was slow (341
-seconds, and in 37% of recordings it had not finished recovering when the
-recording ended).
-
-It looks like a physiological story, and it is a consistent one. But the
-manuscript itself notes the catch: these recovery times are of the order
-implied by the fitted time constants, which are in turn shaped by their
-priors (Part 4). They describe the fitted kinetics, and are not independent
-measurements of recovery.
-
-## Test 3: ageing {#sec-ageing}
-
-Among 20 young and 20 older adults (Fantasia database), most of the model's
-latent summaries differed between groups, as did the classical HRV measures
-SDNN and RMSSD, which were lower in the older group. Two points deserve
-attention:
-
-- Many of those latent summaries are not independent of each other (several
-  are functions of the same two amplitudes), so counting how many "differ"
-  overstates how many dimensions of difference there are.
-- Classical HRV measures predicted the latent summaries only partly (a median
-  leave-one-out $R^2$ of 0.42): a good part of what SPARK reports is **not**
-  recoverable from SDNN, RMSSD and mean heart rate. Whether that remaining part
-  is useful, for example for predicting outcomes, was not tested. There were
-  no outcomes in these data.
-
-## Test 4: switching the nerves off with drugs {#sec-blockade}
-
-The strongest test uses pharmacology. In a public dataset of seven healthy
-volunteers, atropine blocks the vagus nerve's action on the heart, and
-propranolol blocks one of the main routes of sympathetic action. If the fast
-drive is vagal, atropine should wipe out most of its variability. If it is not,
-nothing in particular should happen.
+Two drugs make the classic test. **Atropine** blocks the vagus nerve's action on
+the heart. **Propranolol** blocks one of the main routes of the sympathetic
+accelerator. In a real body neither is perfect; in our virtual body we can give
+the ideal version. We took `r uniqueN(lab$drugs$person)` simulated people and
+recorded each of them four times with exactly the same random jostling:
+untreated ("placebo"), with the fast drive's fluctuations shrunk to about a third
+of their size ("atropine"), with the slow drive's shrunk the same way
+("propranolol"), and with both. Then we handed each recording to SPARK, which
+was told nothing about any drug.
 
 ```{r}
-#| label: fig-blockade
-#| fig-cap: "Size of the fluctuations of each drive under each drug, as a fraction of the same person's size under placebo (saline). A value of 1 (dashed line) means no change; 0.16 means it fell to about one sixth. Points and bars: geometric mean over 7 volunteers and 95% interval, quoted from the SPARK manuscript. Logarithmic axis."
-b <- data.table(
-  drive = rep(c("Vagal-like drive (fast)", "Sympathetic-like drive (slow)"), c(4, 2)),
-  cond  = c("Atropine, normal breathing", "Atropine, paced breathing", "Atropine + propranolol", "Propranolol alone",
-            "Atropine", "Atropine + propranolol"),
-  est = c(0.16, 0.18, 0.10, 1.42, 0.26, 0.13),
-  lo  = c(0.11, 0.13, 0.07, 0.96, 0.16, 0.08),
-  hi  = c(0.21, 0.22, 0.16, 2.06, 0.40, 0.23))
-b[, drive := factor(drive, levels = unique(drive))]
-b[, cond := factor(cond, levels = rev(unique(cond)))]
-ggplot(b, aes(est, cond)) +
-  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey45") +
-  geom_pointrange(aes(xmin = lo, xmax = hi), size = 0.35, linewidth = 0.5) +
-  facet_wrap(~drive, ncol = 1, scales = "free_y") +
-  scale_x_log10(breaks = c(0.1, 0.2, 0.5, 1, 2), labels = c("0.1", "0.2", "0.5", "1", "2")) +
-  labs(x = "Fluctuation size relative to placebo (log scale)", y = NULL)
+#| label: fig-drugs
+#| fig-cap: "Size of the fluctuations of each reconstructed drive under each virtual drug, as a fraction of the same person's size under placebo. Grey points: the simulated people. Black bar: the true change we built in. A value of 1 means no change; about 0.32 means the drug shrank the drive to a third. Logarithmic axis."
+d  <- copy(lab$drugs)
+pl <- d[cond == "placebo", .(person, p0 = sd_p_est, s0 = sd_s_est, tp0 = sd_p_true, ts0 = sd_s_true)]
+d  <- merge(d[cond != "placebo"], pl, by = "person")
+dd <- rbind(d[, .(drive = "Fast drive (vagal-like)", cond, est = sd_p_est / p0, true = sd_p_true / tp0)],
+            d[, .(drive = "Slow drive (sympathetic-like)", cond, est = sd_s_est / s0, true = sd_s_true / ts0)])
+dd[, cond := factor(cond, levels = c("atropine", "propranolol", "both"), labels = c("Atropine", "Propranolol", "Both"))]
+tr <- dd[, .(true = median(true)), by = .(drive, cond)]
+ggplot(dd, aes(cond, est)) +
+  geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
+  geom_point(colour = "grey55", size = 1.6, position = position_jitter(width = 0.08, height = 0, seed = 1)) +
+  geom_errorbar(data = tr, aes(y = true, ymin = true, ymax = true), width = 0.45, linewidth = 0.9) +
+  facet_wrap(~drive) +
+  scale_y_log10(breaks = c(0.2, 0.3, 0.5, 0.7, 1, 1.5), limits = c(0.18, 1.6)) +
+  labs(x = NULL, y = "Fluctuation size relative to placebo (log scale)")
 ```
 
-The result is clear for the fast drive. Under atropine it shrank to about
-one sixth of its placebo size (0.16, 95% interval 0.11 to 0.21) and to about a
-tenth when propranolol was added. Propranolol alone did **not** reduce it
-(1.42, if anything a bit larger). That is what a vagal component should do, and
-it is the one external confirmation of a label that the study could obtain.
+```{r}
+#| label: stats-drugs
+#| include: false
+md <- dd[, .(est = median(est), true = median(true)), by = .(drive, cond)]
+g <- function(dr, cn) md[grepl(dr, drive) & cond == cn, est]
+```
 
-The slow drive tells a different story. It *also* shrank under atropine
-(to 0.26), which a purely sympathetic drive should not do. Two additional
-tests point the same way. When volunteers held their breath, the recorded
-sympathetic nerve signal (MSNA, measured directly with a needle electrode in a
-nerve) rose in 11 of 14 sessions, but the sympathetic-like state rose in only 3
-of 14, and across sessions the two were essentially uncorrelated
-(Spearman's rho of $-0.17$). The manuscript's conclusion is blunt: the slow drive
-behaves as a slow acceleratory component of heart rate, *as defined*, not as a
-measure of sympathetic outflow.
+The **fast drive** passes. Under virtual atropine it shrank to
+`r fmt(g("Fast", "Atropine"), 2)` of its placebo size (the truth was
+`r fmt(md[grepl("Fast", drive) & cond == "Atropine", true], 2)`), and under
+propranolol it stayed where it was (`r fmt(g("Fast", "Propranolol"), 2)`). That is
+exactly the behaviour a vagal component should show.
+
+The **slow drive** does something stranger. Under atropine, which did not
+touch it at all, the model says it shrank to `r fmt(g("Slow", "Atropine"), 2)`.
+Under propranolol, which really shrank it to a third, the model reports only
+`r fmt(g("Slow", "Propranolol"), 2)`. The reconstructed slow drive moves with the
+wrong drug and under-reacts to the right one.
+
+Nothing is broken. This is the spectral anchor of
+[Part 4](../when-the-data-cannot-decide/index.qmd) doing what we told it to do.
+The anchor decides how to share the total variability between the two drives
+using a fixed rule. Remove most of the fast drive, and the total shrinks; the
+rule then hands the slow drive a share of a smaller total, so it seems to shrink
+too. The beats themselves never said so.
+
+There is a lesson here for anyone who runs the real experiment. If volunteers on
+atropine showed a smaller slow drive, it would be tempting to conclude that the
+slow drive must be partly vagal. Our virtual lab shows the model would report
+that **even when it is not**. A test is only informative if we know what the
+model does when the hypothesis is false, and simulation is how we find out.
+
+## Experiment 2: standing up, and doing nothing {#sec-tilt}
+
+On a tilt table, a person lying flat is tipped upright. Physiology tells us
+what should happen: the vagal brake lifts within seconds and the sympathetic
+accelerator engages more slowly, so the heart speeds up. We simulated
+`r nrow(lab$tilt$table[kind == "tilt"])` tilts with exactly that pattern, and,
+as a **negative control**, the same number of resting recordings in which
+nothing happens at all, analysed in the same way at an arbitrary "onset".
+
+```{r}
+#| label: fig-tilt
+#| fig-cap: "The first of the simulated tilts. The vertical line marks the tilt. Each panel shows the effect of one drive on heart rate, in beats per minute, relative to its level before the tilt: true (dark) and SPARK's reconstruction (grey)."
+ex <- copy(lab$tilt$example); t0 <- ex$t0[1]; pre <- ex$t < t0 - 10
+ex[, `:=`(fp_t = -60 * (x_p_true - mean(x_p_true[pre])), fp_e = -60 * (x_p_est - mean(x_p_est[pre])),
+          fs_t =  60 * (x_s_true - mean(x_s_true[pre])), fs_e =  60 * (x_s_est - mean(x_s_est[pre])))]
+et <- rbind(ex[, .(panel = "Fast drive (vagal-like)", t, truth = fp_t, est = fp_e)],
+            ex[, .(panel = "Slow drive (sympathetic-like)", t, truth = fs_t, est = fs_e)])
+et[, panel := factor(panel, levels = unique(panel))]
+ggplot(et, aes(t / 60)) +
+  geom_vline(xintercept = t0 / 60, linewidth = 0.4, colour = "grey40") +
+  geom_line(aes(y = est), colour = "grey55", linewidth = 0.4) +
+  geom_line(aes(y = truth), linewidth = 0.45) +
+  facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  labs(x = "Time (minutes)", y = "Effect on heart rate (beats per minute)")
+```
+
+```{r}
+#| label: tbl-tilt
+#| tbl-cap: "How often each kind of recording shows the 'standing-up' pattern: fast drive down and slow drive up, comparing the 2 minutes before the onset with minutes 1 to 2.5 after it. 'Truth' counts the pattern in the simulated drives themselves; at rest it can appear by chance."
+tt <- lab$tilt$table
+tab <- tt[, .(Recordings = .N, `Pattern in SPARK's reading` = sum(d_p_est < 0 & d_s_est > 0),
+              `Pattern in the truth` = sum(d_p_true < 0 & d_s_true > 0)), by = .(Kind = ifelse(kind == "tilt", "Tilt", "Rest (control)"))]
+knitr::kable(tab, align = "lrrr")
+```
+
+```{r}
+#| label: stats-tilt
+#| include: false
+nt <- sum(tt[kind == "tilt", d_p_est < 0 & d_s_est > 0]); NT <- nrow(tt[kind == "tilt"])
+nr <- sum(tt[kind == "rest", d_p_est < 0 & d_s_est > 0]); NR <- nrow(tt[kind == "rest"])
+nr_true <- sum(tt[kind == "rest", d_p_true < 0 & d_s_true > 0])
+```
+
+The model reads the expected pattern in `r nt` of `r NT` tilts, and in only
+`r nr` of `r NR` resting recordings, where the true drives themselves happened
+to drift that way `r nr_true` time`r if (nr_true == 1) "" else "s"` by chance. The negative control is what makes the first number meaningful: it
+shows the pattern is not something the model produces just because we look
+for it.
+
+Note what this test does **not** show. When a person stands, the heart speeds
+up, so the *total* change is fixed by the beats. What the model decides is how
+to split that change between the two drives, and Experiment 1 just showed that
+the split is partly a rule. A tilt tests coherence, not the identity of the
+nerves.
+
+## Experiment 3: two bodies, one heartbeat {#sec-twobodies}
+
+The last experiment needs no new simulation, only a second way of telling the
+same story. Take the recording of Parts 1 to 3. We built it from a fast vagal
+drive and a slow sympathetic drive. Now imagine a second body with **no
+sympathetic activity at all**, whose vagus nerve does everything: quick
+flickers and slow swells. If its vagal brake equals the first body's vagal
+brake minus the first body's sympathetic accelerator, the pacemaker receives
+exactly the same net push at every instant, and so it beats at exactly the same
+moments.
+
+```{r}
+#| label: fig-twobodies
+#| fig-height: 6.2
+#| fig-cap: "Two bodies that produce identical heartbeats, and SPARK's single reading of both. Effect of each nerve on heart rate, in beats per minute. Top: body 1, a fast vagal drive and a slow sympathetic drive. Middle: body 2, the vagus alone, carrying both the fast and the slow part; its sympathetic line is flat. Bottom: what SPARK reports for either body, since it receives the same beats."
+sm <- rec$sim; st <- rec$states; n <- min(nrow(sm), nrow(st))
+tb2 <- rbind(
+  data.table(panel = "Body 1: vagus fast, sympathetic slow", t = sm$t[1:n], vagal = -60 * sm$x_p[1:n], symp = 60 * sm$x_s[1:n]),
+  data.table(panel = "Body 2: vagus does everything", t = sm$t[1:n], vagal = -60 * (sm$x_p[1:n] - sm$x_s[1:n]), symp = 0),
+  data.table(panel = "SPARK's reading (the same for both)", t = sm$t[1:n], vagal = -60 * st$X_p[1:n], symp = 60 * st$X_s[1:n]))
+tb2 <- melt(tb2, id.vars = c("panel", "t"), variable.name = "nerve", value.name = "bpm")
+tb2[, nerve := factor(nerve, levels = c("vagal", "symp"), labels = c("Vagal / fast-labelled", "Sympathetic / slow-labelled"))]
+tb2[, panel := factor(panel, levels = unique(panel))]
+ggplot(tb2, aes(t / 60, bpm, colour = nerve)) +
+  geom_line(linewidth = 0.35) +
+  scale_colour_manual(values = c("grey60", "black"), name = NULL) +
+  facet_wrap(~panel, ncol = 1) +
+  labs(x = "Time (minutes)", y = "Effect on heart rate (bpm)") +
+  theme(legend.position = "top")
+```
+
+The two bodies tell completely different physiological stories, and the beats
+cannot tell them apart, because the beats only record the net push. So SPARK
+gives the same reading for both, and in both it calls the slow part
+"sympathetic-like". For body 2 that label is simply wrong.
+
+This is not a defect of SPARK. It is a property of heartbeats, and any method
+that reads only heartbeats inherits it. What the model *can* honestly say is
+that there is a fast component and a slow component. Which nerve carries each
+is an extra assumption, reasonable for the fast part (vagal effects are the only
+ones fast enough), and much weaker for the slow part, which either nerve can
+produce.
 
 ## The report card {#sec-card}
 
-| Test | What we saw | What it supports | What it does not show |
+| Experiment | What we saw | What it supports | What it does not show |
 |:--|:--|:--|:--|
-| Tilt (10 recordings) | Fast drive down, slow drive up in 10/10; much rarer at rest | The model reacts coherently to a known challenge | Correspondence to nerve activity; the split between drives |
-| Exercise (263) | Fast drive recovers in about 40 s, slow in about 6 min | A readable rest–exercise–recovery trajectory | Independent measures of recovery: times follow the fitted time constants |
-| Ageing (20 vs 20) | Latent summaries differ; only partly predicted by SDNN/RMSSD | Latent summaries carry some information beyond them | Any clinical value; no outcomes available |
-| Drug blockade (7) | Atropine removes the fast drive; propranolol does not | The fast drive behaves like a vagal component | That the slow drive is sympathetic: it fell with atropine too and did not follow nerve activity |
+| Virtual drugs | The fast drive shrank with atropine and not with propranolol; the slow drive moved with both | The fast drive behaves like a vagal component | That the slow drive follows the sympathetic nerve: its size is partly set by the anchor |
+| Standing up | Expected pattern in `r nt` of `r NT` tilts, `r nr` of `r NT` resting controls | The model reacts coherently to a known challenge, and the pattern is not an artefact of looking | How the change is split between the drives |
+| Two bodies | Identical beats, identical reading, opposite physiology | — | Which nerve produced the slow component |
 
-: What each test supports. {#tbl-card}
+: What each experiment supports. {#tbl-card}
 
-The overall verdict is worth stating plainly. **The fast drive has earned a
-pharmacological label; the slow drive has earned only a time scale.** This is not
-a failure to hide: it is the kind of result that tells users how to read the
-output. SPARK's slow drive is best read as "a slow component of the heart rate",
-and conclusions about *sympathetic tone* require other measurements.
+The verdict is worth stating plainly, and it comes from our own experiments,
+not from authority. **The fast drive can earn a nerve's name; the slow drive
+can only earn a time scale.** SPARK's slow drive is best read as "a slow
+component of the heart rate", and conclusions about *sympathetic tone* need
+measurements that the beats do not contain.
 
 ::: {.callout-tip title="The short version"}
-Real-data tests agree with physiology where they can be checked: the fast drive
-fades with atropine and not with propranolol, and both drives respond to
-standing and exercise in the expected directions. But the slow drive also fell
-under atropine and did not follow nerve recordings. We trust the model's labels
-as far as the evidence goes, and no further.
+In a virtual lab where the truth is known, the fast drive behaves like a vagal
+component: it vanishes with virtual atropine and ignores propranolol. The slow
+drive does not behave like a sympathetic one, partly because the split between
+the drives is set by a rule, and partly because two different bodies can produce
+exactly the same heartbeats. Read the fast drive as vagal, and the slow one as
+slow.
 :::
 
 :::: {.dd-history}
@@ -175,7 +245,7 @@ as far as the evidence goes, and no further.
 A little history
 :::
 
-To find out what a label means, physiologists have long switched parts of the nervous system off. Atropine blocks the vagus nerve's action on the heart; propranolol blocks the sympathetic one. In 1970 Anthony Jose and Donald Collison gave both drugs together to volunteers and measured the heart's own rate with no nerve input at all, which turned out to be higher than the resting rate, because at rest the vagus holds the heart back [@jose1970]. The blockade experiment in this post descends from that one: if a label is right, removing the nerve it names should change the matching quantity.
+To find out what a label means, physiologists have long switched parts of the nervous system off. Atropine blocks the vagus nerve's action on the heart; propranolol blocks the sympathetic one. In 1970 Anthony Jose and Donald Collison gave both drugs together to volunteers and measured the heart's own rate with no nerve input at all, which turned out to be higher than the resting rate, because at rest the vagus holds the heart back [@jose1970]. Our virtual drugs descend from that experiment: if a label is right, removing the nerve it names should change the matching quantity, and nothing else.
 ::::
 
 ::: {.dd-series-nav}
