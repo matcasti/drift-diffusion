@@ -92,31 +92,33 @@
   }
 
   // ---- 3. Portada: dX = θ(μ − X)dt + σ dW ---------------------------------
-  // Deriva (ámbar): la media μ, que sigue a tu cursor.
-  // Difusión (cian): el conjunto de trayectorias que ella arrastra.
-  // Tinta: una trayectoria destacada.
+  // Un quimógrafo: el papel ahumado avanza hacia la izquierda y tres plumas
+  // fijas escriben a la derecha, como en los laboratorios de Ludwig y Marey.
+  //   trazo   X_t: una trayectoria OU destacada y su conjunto (tiza)
+  //   señal   μ: la media, en carmín, que sigue a tu puntero (deriva)
+  //   tiempo  marcas de un segundo, como las de un diapasón cronográfico
   var canvas = doc.getElementById("dd-paths");
-  if (canvas && canvas.getContext && hero) {
+  var drum = canvas ? canvas.parentElement : null;
+  if (canvas && canvas.getContext && hero && drum) {
     var ctx = canvas.getContext("2d");
-    var K = 11; // trayectorias
+    var K = 9; // trayectorias
     var theta = 0.55; // 1/s: velocidad de reversión a la media
     var sigma = 0.3; // intensidad del ruido
     var dt = 1 / 60;
-    var speed = 1; // px por paso
+    var speed = 1; // px por paso: 60 px = 1 s
     var mu = 0,
       muTarget = 0;
     var W = 0,
       H = 0,
       N = 0,
+      penX = 0,
+      steps = 0,
       paths = [],
       muHist = [];
-    var ink = "#000",
-      cDrift = "#c2410c",
-      cDiff = "#0e7490",
-      dark = false;
-    // las trayectorias ocupan la franja que queda libre bajo el título
-    var band = { mid: 0, amp: 1 };
-    var inner = hero.querySelector(".dd-hero-inner");
+    var chalk = "#ece4d3",
+      carmine = "#f27b6b",
+      serif = '"LM Roman", "Latin Modern Roman", Georgia, serif';
+    var band = { mid: 0, amp: 1, time: 0 };
 
     var gauss = function () {
       var u = 0,
@@ -133,26 +135,21 @@
     };
 
     var readColors = function () {
-      var cs = getComputedStyle(root);
-      ink = cs.getPropertyValue("--ink").trim() || ink;
-      cDrift = cs.getPropertyValue("--accent").trim() || cDrift;
-      cDiff = cs.getPropertyValue("--accent2").trim() || cDiff;
-      dark = cs.getPropertyValue("--is-dark").trim() === "1";
+      chalk = getComputedStyle(root).getPropertyValue("--chalk").trim() || chalk;
     };
     var resize = function () {
-      var r = hero.getBoundingClientRect();
+      var r = drum.getBoundingClientRect();
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = Math.max(1, Math.round(r.width));
       H = Math.max(1, Math.round(r.height));
       canvas.width = W * dpr;
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // offsetTop/offsetHeight ignoran las transformaciones de la animación de entrada
-      var top = inner ? inner.offsetTop + inner.offsetHeight - 14 : H * 0.5;
-      var free = Math.max(60, H - 70 - top);
-      band.mid = top + free / 2;
-      band.amp = Math.min(H * 0.24, free * 0.46);
-      var n = Math.ceil(W / speed) + 2;
+      penX = Math.round(W - Math.max(48, W * 0.07));
+      band.mid = H * 0.42;
+      band.amp = H * 0.3;
+      band.time = H * 0.86;
+      var n = Math.ceil(penX / speed) + 2;
       if (n !== N) {
         N = n;
         paths = [];
@@ -179,52 +176,103 @@
       }
       muHist.shift();
       muHist.push(mu);
+      steps++;
+    };
+    var xAt = function (j) {
+      return penX - (N - 1 - j) * speed;
     };
     var trace = function (p) {
       ctx.beginPath();
-      ctx.moveTo(0, band.mid - p[0] * band.amp);
-      for (var j = 1; j < N; j++) ctx.lineTo(j * speed, band.mid - p[j] * band.amp);
+      ctx.moveTo(xAt(0), band.mid - p[0] * band.amp);
+      for (var j = 1; j < N; j++) ctx.lineTo(xAt(j), band.mid - p[j] * band.amp);
       ctx.stroke();
     };
     var draw = function () {
       ctx.clearRect(0, 0, W, H);
-      var mid = band.mid,
-        amp = band.amp;
-      // en oscuro, las trayectorias suman luz donde se cruzan
-      ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
-
-      // difusión: el conjunto, en cian
-      ctx.strokeStyle = cDiff;
+      ctx.globalCompositeOperation = "source-over";
       ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = chalk;
+
+      // difusión: el conjunto de trayectorias, rayado tenue
       for (var k = 1; k < K; k++) {
-        ctx.globalAlpha = (dark ? 0.2 : 0.26) + 0.3 * (k / K);
-        ctx.lineWidth = 0.9;
+        ctx.globalAlpha = 0.12 + 0.22 * (k / K);
+        ctx.lineWidth = 0.8;
         trace(paths[k]);
       }
-      // una trayectoria destacada, en tinta
-      ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = ink;
-      ctx.globalAlpha = 0.85;
-      ctx.lineWidth = 1.4;
+      // una trayectoria destacada
+      ctx.globalAlpha = 0.95;
+      ctx.lineWidth = 1.35;
       trace(paths[0]);
 
-      // deriva: la media μ(t), en ámbar
-      ctx.strokeStyle = cDrift;
-      var pass = [{ w: 1.3, al: 0.9, dash: [3, 5] }];
-      for (var q = 0; q < pass.length; q++) {
-        ctx.lineWidth = pass[q].w;
-        ctx.globalAlpha = pass[q].al;
-        ctx.setLineDash(pass[q].dash);
-        ctx.beginPath();
-        for (var i = 0; i < N; i += 3) {
-          var y0 = mid - muHist[i] * amp;
-          if (i === 0) ctx.moveTo(0, y0);
-          else ctx.lineTo(i * speed, y0);
-        }
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
+      // deriva: la media μ(t), en carmín
+      ctx.strokeStyle = carmine;
       ctx.globalAlpha = 1;
+      ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      for (var i = 0; i < N; i += 2) {
+        var y0 = band.mid - muHist[i] * band.amp;
+        if (i === 0) ctx.moveTo(xAt(i), y0);
+        else ctx.lineTo(xAt(i), y0);
+      }
+      ctx.stroke();
+
+      // marcador de tiempo: una línea con una muesca por segundo
+      ctx.strokeStyle = chalk;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(0, band.time);
+      ctx.lineTo(penX, band.time);
+      var s0 = steps - (steps % 60);
+      for (var s = s0; ; s -= 60) {
+        var xt = penX - (steps - s) * speed;
+        if (xt < 0) break;
+        var tall = s % 300 === 0 ? 8 : 4;
+        ctx.moveTo(xt, band.time);
+        ctx.lineTo(xt, band.time - tall);
+      }
+      ctx.stroke();
+
+      // las plumas: una varilla fija y la punta de cada canal
+      ctx.globalAlpha = 0.22;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(penX + 0.5, H * 0.06);
+      ctx.lineTo(penX + 0.5, H * 0.94);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      var tip = function (y, c) {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.arc(penX, y, 2.1, 0, 2 * Math.PI);
+        ctx.fill();
+      };
+      tip(band.mid - paths[0][N - 1] * band.amp, chalk);
+      tip(band.mid - muHist[N - 1] * band.amp, carmine);
+      tip(band.time, chalk);
+
+      // rótulos de los canales, a la derecha de las plumas
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = chalk;
+      ctx.font = "italic 14px " + serif;
+      ctx.textBaseline = "middle";
+      ctx.fillText("X", penX + 10, H * 0.1);
+      ctx.fillStyle = carmine;
+      ctx.fillText("μ", penX + 10, Math.max(H * 0.1 + 18, Math.min(band.time - 14, band.mid - muHist[N - 1] * band.amp)));
+      ctx.fillStyle = chalk;
+      ctx.font = "12px " + serif;
+      ctx.fillText("1 s", penX + 10, band.time);
+
+      // el papel se pierde por la izquierda, como si diera la vuelta al tambor
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.globalAlpha = 1;
+      var g = ctx.createLinearGradient(0, 0, W * 0.12, 0);
+      g.addColorStop(0, "rgba(0,0,0,1)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W * 0.12, H);
+      ctx.globalCompositeOperation = "source-over";
     };
 
     var running = false,
@@ -245,30 +293,31 @@
     };
 
     // la media sigue al puntero: la deriva arrastra las trayectorias hacia él
-    var follow = function (clientX, clientY) {
-      var r = hero.getBoundingClientRect();
-      muTarget = Math.max(-1.1, Math.min(1.1, (band.mid - (clientY - r.top)) / band.amp));
-      // la retícula de la portada se ilumina bajo el cursor
-      hero.style.setProperty("--hx", clientX - r.left + "px");
-      hero.style.setProperty("--hy", clientY - r.top + "px");
-    };
-    var release = function () {
-      muTarget = 0;
-      hero.style.removeProperty("--hx");
-      hero.style.removeProperty("--hy");
+    var follow = function (clientY) {
+      var r = drum.getBoundingClientRect();
+      muTarget = Math.max(-1.3, Math.min(1.3, (band.mid - (clientY - r.top)) / band.amp));
     };
     hero.addEventListener("pointermove", function (e) {
-      follow(e.clientX, e.clientY);
+      follow(e.clientY);
     });
     hero.addEventListener("pointerdown", function (e) {
-      follow(e.clientX, e.clientY); // en pantallas táctiles basta un toque
+      follow(e.clientY); // en pantallas táctiles basta un toque
     });
-    hero.addEventListener("pointerleave", release);
-    hero.addEventListener("touchend", release, { passive: true });
+    hero.addEventListener("pointerleave", function () {
+      muTarget = 0;
+    });
+    hero.addEventListener(
+      "touchend",
+      function () {
+        muTarget = 0;
+      },
+      { passive: true }
+    );
 
     readColors();
     resize();
     draw();
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(draw);
     window.addEventListener("resize", function () {
       resize();
       draw();
@@ -285,7 +334,7 @@
         visible = es[0].isIntersecting;
         if (visible) start();
         else stop();
-      }).observe(hero);
+      }).observe(drum);
     }
     doc.addEventListener("visibilitychange", function () {
       if (doc.hidden) stop();

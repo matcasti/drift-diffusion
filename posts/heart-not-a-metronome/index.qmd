@@ -4,14 +4,14 @@ description: "A beat every 0.8 seconds? Not quite. Why the time between heartbea
 date: 2026-11-16
 categories: [SPARK series, heart rate variability]
 keywords: [heart rate variability, RR interval, autonomic nervous system, vagal, sympathetic]
-article-type: "SPARK series · Part 1 of 5"
+article-type: "SPARK series, Part 1 of 5"
 part: 1
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 1 of 5 · [The SPARK series](../../spark.qmd)
+[The SPARK series](../../spark.qmd), Part 1 of 5
 :::
 
 :::: {.dd-epigraph}
@@ -180,5 +180,5 @@ Physicians have known for centuries that the pulse is not regular. In 1733 the c
 ::::
 
 ::: {.dd-series-nav}
-[[Next · Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-next}
+[[Continued in Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-next}
 :::

@@ -4,14 +4,14 @@ description: "From a recording of heartbeats to a profile of response and recove
 date: 2026-12-12
 categories: [STATE series, heart rate variability]
 keywords: [SPARK, STATE, recovery time, perturbation response, state-space model, reproducibility]
-article-type: "STATE series · Part 2 of 2"
+article-type: "STATE series, Part 2 of 2"
 part: 7
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 2 of 2 · [The STATE series](../../state.qmd)
+[The STATE series](../../state.qmd), Part 2 of 2
 :::
 
 :::: {.dd-epigraph}
@@ -346,6 +346,6 @@ Box's remark is a fair summary of how to use all of it. The pipeline is a model,
 ::::
 
 ::: {.dd-series-nav}
-[[← Part 1]{.dd-series-lbl}[STATE: from drives to fates]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-prev}
+[[Continued from Part 1]{.dd-series-lbl}[STATE: from drives to fates]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-prev}
 [[Back to the start]{.dd-series-lbl}[The STATE series]{.dd-series-ttl}](../../state.qmd){.dd-series-next}
 :::

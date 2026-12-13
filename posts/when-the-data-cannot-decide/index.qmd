@@ -4,14 +4,14 @@ description: "The same heartbeats can be explained by different pairs of drives.
 date: 2026-12-03
 categories: [SPARK series, heart rate variability]
 keywords: [identifiability, priors, likelihood ridge, spectral anchor, regularisation]
-article-type: "SPARK series · Part 4 of 5"
+article-type: "SPARK series, Part 4 of 5"
 part: 4
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 4 of 5 · [The SPARK series](../../spark.qmd)
+[The SPARK series](../../spark.qmd), Part 4 of 5
 :::
 
 :::: {.dd-epigraph}
@@ -283,6 +283,6 @@ Worrying about whether data can pin down a model is old. In 1902 Jacques Hadamar
 ::::
 
 ::: {.dd-series-nav}
-[[← Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-prev}
-[[Next · Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-next}
+[[Continued from Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-prev}
+[[Continued in Part 5]{.dd-series-lbl}[Testing the labels against the body]{.dd-series-ttl}](../testing-labels-against-the-body/index.qmd){.dd-series-next}
 :::

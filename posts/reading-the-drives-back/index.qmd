@@ -4,14 +4,14 @@ description: "How a pacemaker turns drives into beats, and how a running best gu
 date: 2026-11-30
 categories: [SPARK series, heart rate variability]
 keywords: [integrate-and-fire, Kalman filter, state-space model, latent drives, uncertainty]
-article-type: "SPARK series · Part 3 of 5"
+article-type: "SPARK series, Part 3 of 5"
 part: 3
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 3 of 5 · [The SPARK series](../../spark.qmd)
+[The SPARK series](../../spark.qmd), Part 3 of 5
 :::
 
 :::: {.dd-epigraph}
@@ -219,6 +219,6 @@ The "bucket that fills until it overflows" has a name in neuroscience: the *inte
 ::::
 
 ::: {.dd-series-nav}
-[[← Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-prev}
-[[Next · Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-next}
+[[Continued from Part 2]{.dd-series-lbl}[Two hands on one pacemaker]{.dd-series-ttl}](../two-hands-on-one-pacemaker/index.qmd){.dd-series-prev}
+[[Continued in Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-next}
 :::

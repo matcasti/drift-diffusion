@@ -10,7 +10,7 @@ listing:
   template: assets/indice.ejs
   template-params:
     id: posts
-    heading: "Posts"
+    heading: "Contents"
     all: "all"
     empty: "No posts in this category."
     page-size: 12
@@ -28,13 +28,13 @@ listing:
 
 ::::: {.dd-hero}
 
-```{=html}
-<canvas id="dd-paths" aria-hidden="true"></canvas>
-```
-
 :::: {.dd-hero-inner}
 
-[A modelling notebook]{.dd-kicker}
+::: {.dd-masthead}
+[Vol. I]{.dd-mh-side}
+[Experiments in stochastic physiology]{.dd-mh-mid}
+[MMXXVI]{.dd-mh-side}
+:::
 
 [Drift *&* Diffusion]{.dd-title role="heading" aria-level="1"}
 
@@ -49,10 +49,10 @@ $$
 ::::
 
 ```{=html}
-<button type="button" class="dd-scroll" aria-label="Scroll to the posts"></button>
+<div class="dd-drum"><canvas id="dd-paths" aria-hidden="true"></canvas></div>
 ```
 
-[Ornstein–Uhlenbeck paths simulated live: the mean $\mu$ follows your cursor (or your finger).]{.dd-hero-note}
+[[Fig. 0.]{.dd-capnum} A kymogram, drawn live: Ornstein–Uhlenbeck paths scratched onto a turning drum of smoked paper, as in a nineteenth-century physiology laboratory. The red line is the mean *μ*; it follows your pointer. Ticks mark seconds.]{.dd-hero-note}
 
 :::::
 

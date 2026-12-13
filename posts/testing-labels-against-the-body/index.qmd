@@ -4,14 +4,14 @@ description: "'Vagal-like' and 'sympathetic-like' are labels the model has to ea
 date: 2026-12-06
 categories: [SPARK series, heart rate variability]
 keywords: [validation, pharmacological blockade, head-up tilt, negative control, interpretation]
-article-type: "SPARK series · Part 5 of 5"
+article-type: "SPARK series, Part 5 of 5"
 part: 5
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 5 of 5 · [The SPARK series](../../spark.qmd)
+[The SPARK series](../../spark.qmd), Part 5 of 5
 :::
 
 :::: {.dd-epigraph}
@@ -249,6 +249,6 @@ To find out what a label means, physiologists have long switched parts of the ne
 ::::
 
 ::: {.dd-series-nav}
-[[← Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-prev}
-[[Next series · STATE]{.dd-series-lbl}[STATE: from drives to fates]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-next}
+[[Continued from Part 4]{.dd-series-lbl}[When the data cannot decide]{.dd-series-ttl}](../when-the-data-cannot-decide/index.qmd){.dd-series-prev}
+[[Continued in the STATE series]{.dd-series-lbl}[STATE: from drives to fates]{.dd-series-ttl}](../state-from-drives-to-fates/index.qmd){.dd-series-next}
 :::

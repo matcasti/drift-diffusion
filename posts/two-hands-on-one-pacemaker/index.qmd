@@ -4,14 +4,14 @@ description: "A fast brake and a slow accelerator. What a time scale is, why a p
 date: 2026-11-23
 categories: [SPARK series, heart rate variability]
 keywords: [time constant, Ornstein–Uhlenbeck, vagal, sympathetic, noise with memory]
-article-type: "SPARK series · Part 2 of 5"
+article-type: "SPARK series, Part 2 of 5"
 part: 2
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 2 of 5 · [The SPARK series](../../spark.qmd)
+[The SPARK series](../../spark.qmd), Part 2 of 5
 :::
 
 :::: {.dd-epigraph}
@@ -165,6 +165,6 @@ The idea that the heart is held between two opposing nerves is almost two centur
 ::::
 
 ::: {.dd-series-nav}
-[[← Part 1]{.dd-series-lbl}[The heart is not a metronome]{.dd-series-ttl}](../heart-not-a-metronome/index.qmd){.dd-series-prev}
-[[Next · Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-next}
+[[Continued from Part 1]{.dd-series-lbl}[The heart is not a metronome]{.dd-series-ttl}](../heart-not-a-metronome/index.qmd){.dd-series-prev}
+[[Continued in Part 3]{.dd-series-lbl}[Reading the drives back from the beats]{.dd-series-ttl}](../reading-the-drives-back/index.qmd){.dd-series-next}
 :::

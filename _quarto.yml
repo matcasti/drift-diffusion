@@ -38,7 +38,7 @@ website:
         href: index.xml
         aria-label: "RSS"
   page-footer:
-    center: "© 2026 · Quarto + R · ∎"
+    center: "Set in Latin Modern, a descendant of the Modern faces of the early physics journals. Figures drawn in R. © 2026."
 
 # Pies al estilo de revista: «Fig. 1.» y «Table I.» (se componen en versalitas)
 crossref:
@@ -60,8 +60,8 @@ csl: assets/numeric.csl
 format:
   html:
     theme:
-      light: [assets/base.scss, assets/acento.scss, assets/claro.scss]
-      dark: [assets/base.scss, assets/acento.scss, assets/oscuro.scss]
+      light: [assets/base.scss, assets/acento.scss, assets/epoca.scss, assets/claro.scss]
+      dark: [assets/base.scss, assets/acento.scss, assets/epoca.scss, assets/oscuro.scss]
     respect-user-color-scheme: true
     html-math-method:
       method: katex

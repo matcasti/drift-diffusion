@@ -4,14 +4,14 @@ description: "Beyond 'how much does it vary?': trajectories, valleys and recover
 date: 2026-12-09
 categories: [STATE series, heart rate variability]
 keywords: [resilience, recovery, dynamical systems, bistability, autonomic space, stress reactivity]
-article-type: "STATE series · Part 1 of 2"
+article-type: "STATE series, Part 1 of 2"
 part: 6
 code-fold: true
 code-summary: "Show the R code"
 ---
 
 ::: {.dd-series-top}
-Part 1 of 2 · [The STATE series](../../state.qmd)
+[The STATE series](../../state.qmd), Part 1 of 2
 :::
 
 :::: {.dd-epigraph}
@@ -301,6 +301,6 @@ Two ways of thinking about stability meet in this post. Engineers ask how fast a
 ::::
 
 ::: {.dd-series-nav}
-[[← Background]{.dd-series-lbl}[The SPARK series]{.dd-series-ttl}](../../spark.qmd){.dd-series-prev}
-[[Next · Part 2]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
+[[Background]{.dd-series-lbl}[The SPARK series]{.dd-series-ttl}](../../spark.qmd){.dd-series-prev}
+[[Continued in Part 2]{.dd-series-lbl}[SPARK meets STATE: the whole pipeline]{.dd-series-ttl}](../spark-meets-state/index.qmd){.dd-series-next}
 :::

@@ -1,13 +1,15 @@
 /*-- scss:defaults --*/
-// Light mode: ink on paper, plus two accents that carry meaning:
-//   $accent  (ember) = drift      $accent2 (cyan) = diffusion
-// Papel apenas cálido (casi neutro, para no contrastar con las láminas blancas).
-$paper: #fbfaf7;
-$ink: #151413;
-$muted: #5a5855;
-$faint: #8b8985;
-$rule: #dcdad5;
-$wash: #f3f1ed;
-$accent: #c2410c;
-$accent2: #0e7490;
+// Light mode: a journal offprint. Printer's ink on paper, and the two recording
+// inks of a physiology laboratory, each carrying a meaning:
+//   $accent  (carmine)       = drift       $accent2 (Prussian blue) = diffusion
+$paper: #fbfaf6;
+$ink: #17150f;
+$muted: #57534b;
+$faint: #8a857b;
+$rule: #d9d5cb;
+$wash: #f1eee6;
+$accent: #a3161d;
+$accent2: #1d3d70;
+$soot: #15120e;
+$chalk: #ece4d3;
 $is-dark: false;
