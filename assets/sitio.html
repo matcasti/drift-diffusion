@@ -257,28 +257,46 @@
       ctx.globalAlpha = 1;
     };
 
+    // Con «reducir movimiento» la animación sigue, pero a la mitad de velocidad;
+    // el botón de pausa del pie la detiene para quien lo prefiera.
     var running = false,
-      visible = true;
+      visible = true,
+      paused = false,
+      frame = 0;
     var loop = function () {
       if (!running) return;
-      advance();
-      draw();
+      frame++;
+      if (!reduce || frame % 2 === 0) {
+        advance();
+        draw();
+      }
       requestAnimationFrame(loop);
     };
     var start = function () {
-      if (running || reduce || !visible || doc.hidden) return;
+      if (running || paused || !visible || doc.hidden) return;
       running = true;
       requestAnimationFrame(loop);
     };
     var stop = function () {
       running = false;
     };
+    var play = doc.querySelector(".dd-play");
+    if (play) {
+      play.hidden = false;
+      play.addEventListener("click", function () {
+        paused = !paused;
+        play.setAttribute("aria-pressed", String(paused));
+        play.textContent = paused ? "Play" : "Pause";
+        if (paused) stop();
+        else start();
+      });
+    }
 
     // la media sigue al puntero: la deriva arrastra las trayectorias hacia él
     var follow = function (clientY) {
       var r = hero.getBoundingClientRect();
       muTarget = Math.max(-1.6, Math.min(1.6, (band.mid - (clientY - r.top)) / band.amp));
-      if (reduce) {
+      if (paused) {
         mu = muTarget;
         for (var j = 0; j < N; j++) muHist[j] = mu;
         draw();

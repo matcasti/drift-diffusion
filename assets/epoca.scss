@@ -81,6 +81,30 @@
   text-wrap: balance;
 }
 
+// botón de pausa de la portada: texto, como un enlace discreto
+.dd-play {
+  all: unset;
+  margin-left: 0.35em;
+  font-family: var(--caps);
+  font-size: 0.95em;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: var(--accent);
+  cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  pointer-events: auto;
+  &:hover {
+    border-bottom-color: var(--accent);
+  }
+  &:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 2px;
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+
 // ---- Cabecera de artículo: puntos de imprenta, no viñetas ----------------
 #title-block-header .dd-jline {
   .dd-sep {

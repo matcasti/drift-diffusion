@@ -46,7 +46,7 @@ $$
 
 ::::
 
-[The short strokes are the drift field $\theta(\mu - x)$; the lines are paths diffusing through it, computed live. Move the pointer to move the mean.]{.dd-hero-note}
+[The short strokes are the drift field $\theta(\mu - x)$; the lines are paths diffusing through it, computed live. Move the pointer to move the mean. `<button type="button" class="dd-play" aria-pressed="false" hidden>Pause</button>`{=html}]{.dd-hero-note}
 
 :::::
 
