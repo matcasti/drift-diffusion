@@ -10,3 +10,21 @@ citation-location: document
 fig-cap-location: bottom
 tbl-cap-location: top
 title-block-banner: false
+
+# Every post is also rendered as a PDF offprint with Typst (bundled with Quarto):
+# posts/<slug>/index.pdf. Layout in assets/typst/; adaptations in assets/offprint.lua.
+format:
+  html: default
+  typst:
+    template-partials:
+      - ../assets/typst/typst-template.typ
+      - ../assets/typst/typst-show.typ
+    papersize: a4
+    date-format: "D MMMM YYYY"
+    toc: false
+    echo: false
+    citeproc: true
+    keep-typ: false
+    fig-width: 6.2
+    fig-height: 3.6
+format-links: false

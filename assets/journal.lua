@@ -25,6 +25,13 @@ end
 local function parse_date(t)
   local y, m, d = t:match("^(%d%d%d%d)-(%d%d?)-(%d%d?)")
   if y then return tonumber(y), tonumber(m), tonumber(d) end
+  -- «23 November 2026» (formato de fecha de la separata en PDF)
+  local d2, mon2, y2 = t:match("^(%d+)%s+(%a+)%s+(%d%d%d%d)")
+  if mon2 then
+    for i, name in ipairs(months) do
+      if name:lower() == mon2:lower() then return tonumber(y2), i, tonumber(d2) end
+    end
+  end
   local mon, dd, yy = t:match("^(%a+)%s+(%d+),%s*(%d%d%d%d)")
   if mon then
     for i, name in ipairs(months) do
@@ -64,6 +71,24 @@ function Pandoc(doc)
   local vol = romans[y - 2025] or tostring(y - 2025)
   local kind = str(meta["article-type"]) or "Original Article"
 
+  -- Separata en PDF (Typst): los datos de la cabecera y de la cita pasan como
+  -- metadatos a la plantilla assets/typst/typst-template.typ
+  if quarto and quarto.doc and quarto.doc.is_format("typst") then
+    local path = quarto.doc.input_file or ""
+    local slug = path:match("posts/([^/]+)/index%.qmd$")
+    local url = slug and ("https://driftdiffusion.com/posts/" .. slug .. "/") or "https://driftdiffusion.com/"
+    local who = authors(meta) or ""
+    meta["dd-author"] = pandoc.MetaString(who)
+    meta["dd-affiliation"] = pandoc.MetaInlines(pandoc.Inlines({pandoc.Str("Escuela de Medicina, Universidad de Magallanes, Punta Arenas, Chile")}))
+    meta["dd-jline"] = pandoc.MetaString(string.format("%s. Vol. %s. No. %d. %s %d", kind, vol, m, months[m], y))
+    meta["dd-slug"] = pandoc.MetaString(slug or "")
+    meta["dd-cite"] = pandoc.MetaInlines(pandoc.Inlines({
+      pandoc.Str(who .. " (" .. y .. "). "), pandoc.Emph(pandoc.Inlines(pandoc.utils.stringify(meta.title))),
+      pandoc.Str(". Drift & Diffusion, " .. (y - 2025) .. "(" .. m .. "). " .. url)}))
+    doc.meta = meta
+    return doc
+  end
+
   local rows = {}
   local function row(label, value)
     if value then
@@ -97,7 +122,7 @@ function Pandoc(doc)
   local cite = string.format(
     '<div class="dd-cite"><p><span class="dd-lbl">Cite as</span> %s(%d). <em>%s</em>. Drift &amp; Diffusion, %d(%d).</p>' ..
     '<p class="dd-cite-actions"><button type="button" class="dd-act" data-copy="bibtex">Copy BibTeX</button>' ..
-    '<button type="button" class="dd-act" data-print>Print or save as PDF</button></p>' ..
+    (slug and '<a class="dd-act" href="index.pdf" download>Download the PDF offprint</a>' or '') .. '</p>' ..
     '<pre class="dd-bibtex" hidden>%s</pre></div>',
     who and (esc(who) .. " ") or "", y, esc(title), y - 2025, m, esc(bib))
   table.insert(doc.blocks, pandoc.RawBlock("html", cite))

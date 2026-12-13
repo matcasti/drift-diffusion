@@ -60,6 +60,7 @@ crossref:
 # Cabecera de artículo y «Cite as» (ver assets/journal.lua)
 filters:
   - assets/journal.lua
+  - assets/offprint.lua
 
 bibliography: references.bib
 csl: assets/numeric.csl
