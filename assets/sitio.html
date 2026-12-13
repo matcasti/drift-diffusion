@@ -93,30 +93,39 @@
 
   // ---- 3. Portada: dX = θ(μ − X)dt + σ dW ---------------------------------
   // El campo de deriva y sus trayectorias.
-  //   campo   trazos cortos con la pendiente θ(μ − x): hacia dónde empuja la deriva
+  //   campo     trazos cortos con la pendiente θ(μ − x): hacia dónde empuja la deriva
   //   difusión  un conjunto de trayectorias OU que atraviesan el campo (azul de Prusia)
-  //   tinta   una trayectoria destacada;  carmín  la media μ, que sigue al puntero
+  //   tinta     una trayectoria destacada;  carmín  la media μ, que sigue al puntero
+  // El dibujo vive en la franja libre entre el título y el pie, que se vuelve a medir
+  // cada vez que cambia el tamaño de la página, del título (fuentes, KaTeX) o del pie;
+  // fuera de esa franja se borra, así nunca pisa el texto. El paso del tiempo depende
+  // del reloj, no de los fotogramas: la velocidad es la misma a 60 o a 120 Hz.
   var canvas = doc.getElementById("dd-paths");
   if (canvas && canvas.getContext && hero) {
     var ctx = canvas.getContext("2d");
+    var inner = hero.querySelector(".dd-hero-inner");
+    var note = hero.querySelector(".dd-hero-note");
     var K = 10; // trayectorias
     var theta = 0.55; // 1/s: velocidad de reversión a la media
     var sigma = 0.3; // intensidad del ruido
-    var dt = 1 / 60;
-    var speed = 1; // px por paso: 60 px = 1 s
+    var dt = 1 / 60; // s por paso de simulación
+    var STEP_MS = 1000 / (reduce ? 30 : 60); // con «reducir movimiento», a media velocidad
+    var FADE = 26; // px de difuminado en los bordes de la franja
+    var speed = 1, // px por paso
+      cell = 30; // separación del campo de pendientes
     var mu = 0,
       muTarget = 0;
     var W = 0,
       H = 0,
       N = 0,
+      dpr = 1,
       paths = [],
       muHist = [];
+    var band = { top: 0, bottom: 0, mid: 0, amp: 1 };
     var ink = "#17150f",
       cDrift = "#a3161d",
       cDiff = "#1d3d70",
       dark = false;
-    var band = { mid: 0, amp: 1 };
-    var CELL = 30; // separación del campo de pendientes (px)
 
     var gauss = function () {
       var u = 0,
@@ -125,11 +134,26 @@
       while (v === 0) v = Math.random();
       return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
     };
-    // transición exacta del proceso OU (no Euler): válida para cualquier dt
+    // transición exacta del proceso OU (no Euler)
     var a = Math.exp(-theta * dt);
     var sd = sigma * Math.sqrt((1 - a * a) / (2 * theta));
     var step = function (x, m) {
       return m + (x - m) * a + sd * gauss();
+    };
+    var seedPaths = function () {
+      paths = [];
+      muHist = [];
+      var stat = sigma / Math.sqrt(2 * theta);
+      for (var k = 0; k < K; k++) {
+        var x = stat * gauss() * 2.2,
+          p = new Float32Array(N);
+        for (var i = 0; i < N; i++) {
+          x = step(x, mu);
+          p[i] = x;
+        }
+        paths.push(p);
+      }
+      for (var j = 0; j < N; j++) muHist.push(mu);
     };
 
     var readColors = function () {
@@ -139,41 +163,47 @@
       cDiff = cs.getPropertyValue("--accent2").trim() || cDiff;
       dark = cs.getPropertyValue("--is-dark").trim() === "1";
     };
-    var resize = function () {
-      var r = hero.getBoundingClientRect();
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = Math.max(1, Math.round(r.width));
-      H = Math.max(1, Math.round(r.height));
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      // las trayectorias ocupan la franja que queda libre bajo el título
-      var inner = hero.querySelector(".dd-hero-inner");
-      var top = inner ? inner.offsetTop + inner.offsetHeight - 10 : H * 0.45;
-      var note = hero.querySelector(".dd-hero-note");
-      var reserve = (note ? note.offsetHeight : 40) + 22;
-      var free = Math.max(120, H - reserve - top);
+
+    // medir la portada y la franja libre entre el título y el pie
+    var layout = function () {
+      var hr = hero.getBoundingClientRect();
+      var newDpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = Math.max(1, Math.round(hr.width)),
+        h = Math.max(1, Math.round(hr.height));
+      if (w !== W || h !== H || newDpr !== dpr) {
+        W = w;
+        H = h;
+        dpr = newDpr;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      var top = inner ? inner.getBoundingClientRect().bottom - hr.top + 4 : H * 0.45;
+      var bottom = note ? note.getBoundingClientRect().top - hr.top - 8 : H - 40;
+      if (bottom - top < 90) bottom = Math.min(H - 4, top + 90);
+      band.top = top;
+      band.bottom = bottom;
+      band.mid = (top + bottom) / 2;
+      band.amp = Math.max(24, Math.min((bottom - top) * 0.36, 150));
       speed = W < 700 ? 0.5 : 1; // en pantallas estrechas caben más segundos
-      band.mid = top + free / 2;
-      band.amp = Math.min(free * 0.42, 150);
+      cell = W < 700 ? 24 : 30;
       var n = Math.ceil(W / speed) + 2;
       if (n !== N) {
         N = n;
-        paths = [];
-        muHist = [];
-        var stat = sigma / Math.sqrt(2 * theta);
-        for (var k = 0; k < K; k++) {
-          var x = stat * gauss() * 2.2,
-            p = new Float32Array(N);
-          for (var i = 0; i < N; i++) {
-            x = step(x, 0);
-            p[i] = x;
-          }
-          paths.push(p);
-        }
-        for (var j = 0; j < N; j++) muHist.push(0);
+        seedPaths();
       }
+      draw();
     };
+    var pending = false;
+    var relayout = function () {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(function () {
+        pending = false;
+        layout();
+      });
+    };
+
     var advance = function () {
       mu += (muTarget - mu) * 0.06;
       for (var k = 0; k < K; k++) {
@@ -184,26 +214,26 @@
       muHist.shift();
       muHist.push(mu);
     };
+    var yOf = function (v) {
+      return band.mid - v * band.amp;
+    };
     var trace = function (p) {
       ctx.beginPath();
-      ctx.moveTo(0, band.mid - p[0] * band.amp);
-      for (var j = 1; j < N; j++) ctx.lineTo(j * speed, band.mid - p[j] * band.amp);
+      ctx.moveTo(0, yOf(p[0]));
+      for (var j = 1; j < N; j++) ctx.lineTo(j * speed, yOf(p[j]));
       ctx.stroke();
     };
-    // campo de pendientes: en cada nodo, un trazo con pendiente dx/dt = θ(μ − x),
-    // más visible cerca de la franja de las trayectorias
+    // campo de pendientes: en cada nodo, un trazo con pendiente dx/dt = θ(μ − x)
     var field = function () {
-      var pxPerSec = 60 * speed;
-      var half = CELL * 0.3;
+      var pxPerSec = 60 * speed,
+        half = cell * 0.3;
       ctx.strokeStyle = ink;
       ctx.lineWidth = 0.75;
       ctx.lineCap = "round";
-      var y0 = (band.mid % CELL) - CELL;
-      var x0 = (CELL / 2) % CELL;
-      for (var y = y0; y < H + CELL; y += CELL) {
-        var x = (band.mid - y) / band.amp; // valor del proceso en esa altura
-        var slope = theta * (mu - x); // unidades por segundo
-        var dyPx = -(slope * band.amp) / pxPerSec; // pendiente en píxeles
+      var y0 = band.mid - Math.ceil((band.mid - band.top + FADE) / cell) * cell;
+      for (var y = y0; y < band.bottom + FADE; y += cell) {
+        var x = (band.mid - y) / band.amp;
+        var dyPx = -(theta * (mu - x) * band.amp) / pxPerSec;
         var nrm = Math.sqrt(1 + dyPx * dyPx);
         var ux = half / nrm,
           uy = (half * dyPx) / nrm;
@@ -212,7 +242,7 @@
         if (w < 0.03) continue;
         ctx.globalAlpha = (dark ? 0.4 : 0.34) * w;
         ctx.beginPath();
-        for (var xx = x0; xx < W; xx += CELL) {
+        for (var xx = cell / 2; xx < W; xx += cell) {
           ctx.moveTo(xx - ux, y - uy);
           ctx.lineTo(xx + ux, y + uy);
         }
@@ -220,61 +250,85 @@
       }
     };
     var draw = function () {
-      ctx.clearRect(0, 0, W, H);
+      if (!N) return;
       ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+      ctx.clearRect(0, 0, W, H);
       ctx.lineJoin = "round";
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, band.top - FADE, W, band.bottom - band.top + 2 * FADE);
+      ctx.clip();
 
       field();
 
-      // difusión: el conjunto, en azul de Prusia
       ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
       ctx.strokeStyle = cDiff;
+      ctx.lineWidth = 0.85;
       for (var k = 1; k < K; k++) {
         ctx.globalAlpha = (dark ? 0.18 : 0.2) + 0.28 * (k / K);
-        ctx.lineWidth = 0.85;
         trace(paths[k]);
       }
       ctx.globalCompositeOperation = "source-over";
-      // una trayectoria destacada, en tinta
       ctx.strokeStyle = ink;
       ctx.globalAlpha = 0.9;
       ctx.lineWidth = 1.4;
       trace(paths[0]);
 
-      // deriva: la media μ(t), en carmín
       ctx.strokeStyle = cDrift;
       ctx.globalAlpha = 0.95;
       ctx.lineWidth = 1.3;
       ctx.setLineDash([4, 5]);
       ctx.beginPath();
       for (var i = 0; i < N; i += 3) {
-        var y0 = band.mid - muHist[i] * band.amp;
-        if (i === 0) ctx.moveTo(0, y0);
-        else ctx.lineTo(i * speed, y0);
+        if (i === 0) ctx.moveTo(0, yOf(muHist[i]));
+        else ctx.lineTo(i * speed, yOf(muHist[i]));
       }
       ctx.stroke();
       ctx.setLineDash([]);
+      ctx.restore();
+
+      // borrar suavemente hacia el título y hacia el pie
+      ctx.globalCompositeOperation = "destination-out";
       ctx.globalAlpha = 1;
+      var g1 = ctx.createLinearGradient(0, band.top - FADE, 0, band.top + FADE * 0.6);
+      g1.addColorStop(0, "rgba(0,0,0,1)");
+      g1.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, band.top - FADE, W, FADE * 1.6);
+      var g2 = ctx.createLinearGradient(0, band.bottom - FADE * 0.6, 0, band.bottom + FADE);
+      g2.addColorStop(0, "rgba(0,0,0,0)");
+      g2.addColorStop(1, "rgba(0,0,0,1)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, band.bottom - FADE * 0.6, W, FADE * 1.6);
+      ctx.globalCompositeOperation = "source-over";
     };
 
-    // Con «reducir movimiento» la animación sigue, pero a la mitad de velocidad;
-    // el botón de pausa del pie la detiene para quien lo prefiera.
+    // bucle con reloj propio: pasos de simulación a ritmo fijo, dibujo una vez por fotograma
     var running = false,
       visible = true,
       paused = false,
-      frame = 0;
-    var loop = function () {
+      last = null,
+      acc = 0;
+    var loop = function (ts) {
       if (!running) return;
-      frame++;
-      if (!reduce || frame % 2 === 0) {
+      if (last === null) last = ts;
+      acc += Math.min(ts - last, 120); // tras una pausa larga no hay un salto brusco
+      last = ts;
+      var n = 0;
+      while (acc >= STEP_MS && n < 6) {
         advance();
-        draw();
+        acc -= STEP_MS;
+        n++;
       }
+      if (n) draw();
       requestAnimationFrame(loop);
     };
     var start = function () {
       if (running || paused || !visible || doc.hidden) return;
       running = true;
+      last = null;
+      acc = 0;
       requestAnimationFrame(loop);
     };
     var stop = function () {
@@ -292,40 +346,48 @@
       });
     }
 
-    // la media sigue al puntero: la deriva arrastra las trayectorias hacia él
+    // la media sigue al puntero (ratón: al pasar; táctil: al tocar y arrastrar)
+    var pressing = false;
     var follow = function (clientY) {
       var r = hero.getBoundingClientRect();
-      muTarget = Math.max(-1.6, Math.min(1.6, (band.mid - (clientY - r.top)) / band.amp));
+      muTarget = Math.max(-1.4, Math.min(1.4, (band.mid - (clientY - r.top)) / band.amp));
       if (paused) {
         mu = muTarget;
         for (var j = 0; j < N; j++) muHist[j] = mu;
         draw();
       }
     };
+    // ratón: al salir de la portada, μ vuelve a 0; táctil: μ queda donde se tocó
     hero.addEventListener("pointermove", function (e) {
-      follow(e.clientY);
+      if (e.pointerType === "mouse" || pressing) follow(e.clientY);
     });
     hero.addEventListener("pointerdown", function (e) {
-      follow(e.clientY); // en pantallas táctiles basta un toque
+      if (e.target.closest && e.target.closest("button, a")) return;
+      pressing = true;
+      follow(e.clientY);
     });
-    hero.addEventListener("pointerleave", function () {
-      muTarget = 0;
+    var lift = function () {
+      pressing = false;
+    };
+    hero.addEventListener("pointerup", lift);
+    hero.addEventListener("pointercancel", lift);
+    hero.addEventListener("pointerleave", function (e) {
+      pressing = false;
+      if (e.pointerType === "mouse") muTarget = 0;
     });
-    hero.addEventListener(
-      "touchend",
-      function () {
-        muTarget = 0;
-      },
-      { passive: true }
-    );
 
     readColors();
-    resize();
-    draw();
-    window.addEventListener("resize", function () {
-      resize();
-      draw();
-    });
+    layout();
+    // volver a medir cuando cambian la portada, el título o el pie
+    if ("ResizeObserver" in window) {
+      var ro = new ResizeObserver(relayout);
+      ro.observe(hero);
+      if (inner) ro.observe(inner);
+      if (note) ro.observe(note);
+    }
+    window.addEventListener("resize", relayout);
+    window.addEventListener("load", relayout);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(relayout);
     // el cambio claro/oscuro de Quarto alterna una clase en <body>
     new MutationObserver(function () {
       setTimeout(function () {

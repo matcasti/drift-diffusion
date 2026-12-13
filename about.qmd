@@ -78,7 +78,12 @@ see every place it appears.
 
 ## Author
 
-Matías Castillo-Aguilar. Code for the site and its posts:
-<https://github.com/matcasti/drift-diffusion>.
+::: {.dd-author}
+**Matías Castillo-Aguilar**\
+Escuela de Medicina, Universidad de Magallanes\
+Avenida Bulnes 01855, Punta Arenas, Chile
 
-<!-- To complete: affiliation, contact and content licence. -->
+[matias.castillo@umag.cl](mailto:matias.castillo@umag.cl) · ORCID [0000-0001-7291-247X](https://orcid.org/0000-0001-7291-247X) · Code: [github.com/matcasti/drift-diffusion](https://github.com/matcasti/drift-diffusion)
+:::
+
+<!-- To complete: content licence. -->

@@ -441,3 +441,15 @@ summary:focus-visible {
     color: var(--muted);
   }
 }
+
+.dd-author {
+  padding: 0.8rem 0 0.2rem;
+  border-top: 2px solid var(--ink);
+  p {
+    text-align: left;
+    hyphens: none;
+  }
+  p:first-child {
+    line-height: 1.55;
+  }
+}
