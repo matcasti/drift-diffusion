@@ -2,6 +2,8 @@
 title: "Testing the labels against the body"
 description: "'Vagal-like' and 'sympathetic-like' are labels the model has to earn. Three experiments in a virtual laboratory, where the truth is known: switching each drive off with a drug, standing up, and two bodies that produce exactly the same heartbeats."
 date: 2026-12-06
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [SPARK series, heart rate variability]
 keywords: [validation, pharmacological blockade, head-up tilt, negative control, interpretation]
 article-type: "SPARK series, Part 5 of 5"
@@ -79,7 +81,8 @@ tr <- dd[, .(true = median(true)), by = .(drive, cond)]
 ggplot(dd, aes(cond, est)) +
   geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55") +
   geom_point(colour = "grey55", size = 1.6, position = position_jitter(width = 0.08, height = 0, seed = 1)) +
-  geom_errorbar(data = tr, aes(y = true, ymin = true, ymax = true), width = 0.45, linewidth = 0.9) +
+  geom_errorbar(data = tr, aes(y = true, ymin = true, ymax = true, colour = drive), width = 0.45, linewidth = 0.9) +
+  scale_colour_manual(values = dd_col_panel(unique(dd$drive)), guide = "none") +
   facet_wrap(~drive) +
   scale_y_log10(breaks = c(0.2, 0.3, 0.5, 0.7, 1, 1.5), limits = c(0.18, 1.6)) +
   labs(x = NULL, y = "Fluctuation size relative to placebo (log scale)")
@@ -126,6 +129,10 @@ accelerator engages more slowly, so the heart speeds up. We simulated
 as a **negative control**, the same number of resting recordings in which
 nothing happens at all, analysed in the same way at an arbitrary "onset".
 
+::: {.column-margin .dd-note}
+**Negative control.** The same analysis run where nothing should happen. If the effect appears there too, the analysis produced it, not the body.
+:::
+
 ```{r}
 #| label: fig-tilt
 #| fig-cap: "The first of the simulated tilts. The vertical line marks the tilt. Each panel shows the effect of one drive on heart rate, in beats per minute, relative to its level before the tilt: true (dark) and SPARK's reconstruction (grey)."
@@ -138,8 +145,9 @@ et[, panel := factor(panel, levels = unique(panel))]
 ggplot(et, aes(t / 60)) +
   geom_vline(xintercept = t0 / 60, linewidth = 0.4, colour = "grey40") +
   geom_line(aes(y = est), colour = "grey55", linewidth = 0.4) +
-  geom_line(aes(y = truth), linewidth = 0.45) +
+  geom_line(aes(y = truth, colour = panel), linewidth = 0.5) +
   facet_wrap(~panel, ncol = 1, scales = "free_y") +
+  scale_colour_manual(values = dd_col_panel(levels(et$panel)), guide = "none") +
   labs(x = "Time (minutes)", y = "Effect on heart rate (beats per minute)")
 ```
 
@@ -197,7 +205,7 @@ tb2[, nerve := factor(nerve, levels = c("vagal", "symp"), labels = c("Vagal / fa
 tb2[, panel := factor(panel, levels = unique(panel))]
 ggplot(tb2, aes(t / 60, bpm, colour = nerve)) +
   geom_line(linewidth = 0.35) +
-  scale_colour_manual(values = c("grey60", "black"), name = NULL) +
+  scale_colour_manual(values = c(dd_prusia, dd_carmin), name = NULL) +
   facet_wrap(~panel, ncol = 1) +
   labs(x = "Time (minutes)", y = "Effect on heart rate (bpm)") +
   theme(legend.position = "top")

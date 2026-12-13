@@ -387,5 +387,85 @@
       io.observe(el);
     });
   }
+  // ---- 5. Series: marcas de avance enlazadas ----------------------------
+  // Una marca por parte; la actual, llena. Mantener al día al añadir partes.
+  var SERIES = {
+    SPARK: ["heart-not-a-metronome", "two-hands-on-one-pacemaker", "reading-the-drives-back",
+            "when-the-data-cannot-decide", "testing-labels-against-the-body"],
+    STATE: ["state-from-drives-to-fates", "spark-meets-state"]
+  };
+  var top = doc.querySelector(".dd-series-top p");
+  if (top) {
+    var m = /The (SPARK|STATE) series[\s\S]*Part (\d+) of (\d+)/.exec(top.textContent);
+    if (m && SERIES[m[1]]) {
+      var here = +m[2];
+      var marks = doc.createElement("span");
+      marks.className = "dd-marks";
+      marks.setAttribute("role", "navigation");
+      marks.setAttribute("aria-label", "Parts of the " + m[1] + " series");
+      SERIES[m[1]].forEach(function (slug, k) {
+        var a = doc.createElement("a");
+        a.href = "../" + slug + "/";
+        a.className = "dd-mark-part" + (k + 1 === here ? " is-here" : k + 1 < here ? " is-read" : "");
+        a.setAttribute("aria-label", "Part " + (k + 1) + (k + 1 === here ? " (this part)" : ""));
+        if (k + 1 === here) a.setAttribute("aria-current", "page");
+        marks.appendChild(a);
+      });
+      top.appendChild(marks);
+    }
+  }
+
+  // ---- 6. Símbolos con significado: deriva en carmín, difusión en azul ----
+  // θ y μ pertenecen a la deriva; σ y W, a la difusión. Al pasar el cursor por
+  // un símbolo se resaltan todas sus apariciones en la página.
+  var symbolic = doc.querySelector(".dd-series-top, .dd-hero, .dd-about-lede") || /ornstein-uhlenbeck/.test(location.pathname);
+  var paintSymbols = function () {
+    if (!symbolic) return;
+    var kinds = { "θ": "drift", "μ": "drift", "σ": "diff", "W": "diff" };
+    doc.querySelectorAll(".katex-html .mord.mathnormal").forEach(function (el) {
+      var t = el.textContent;
+      if (!kinds[t] || el.dataset.sym) return;
+      el.dataset.sym = t;
+      el.classList.add("dd-sym", "dd-sym-" + kinds[t]);
+    });
+  };
+  var lit = null;
+  doc.addEventListener("mouseover", function (e) {
+    var el = e.target.closest && e.target.closest(".dd-sym");
+    var sym = el ? el.dataset.sym : null;
+    if (sym === lit) return;
+    doc.querySelectorAll(".dd-sym.is-lit").forEach(function (x) { x.classList.remove("is-lit"); });
+    lit = sym;
+    if (sym) doc.querySelectorAll('.dd-sym[data-sym="' + sym + '"]').forEach(function (x) { x.classList.add("is-lit"); });
+  });
+  window.addEventListener("load", function () {
+    paintSymbols();
+    setTimeout(paintSymbols, 600);
+  });
+
+  // ---- 7. Citar: copiar BibTeX e imprimir -------------------------------
+  doc.querySelectorAll(".dd-act[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var pre = b.closest(".dd-cite").querySelector(".dd-bibtex");
+      var text = pre ? pre.textContent : "";
+      var done = function () {
+        var old = b.textContent;
+        b.textContent = "Copied";
+        setTimeout(function () { b.textContent = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () {});
+      else {
+        var ta = doc.createElement("textarea");
+        ta.value = text;
+        doc.body.appendChild(ta);
+        ta.select();
+        try { doc.execCommand("copy"); done(); } catch (err) {}
+        ta.remove();
+      }
+    });
+  });
+  doc.querySelectorAll(".dd-act[data-print]").forEach(function (b) {
+    b.addEventListener("click", function () { window.print(); });
+  });
 })();
 </script>

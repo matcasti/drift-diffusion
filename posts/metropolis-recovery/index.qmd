@@ -2,6 +2,8 @@
 title: "How fast does the heart recover? Metropolis–Hastings from scratch"
 description: "We write a Metropolis sampler in twenty lines of R to estimate the time constant with which heart rate returns to rest after exercise, and carry its uncertainty all the way to a clinical index."
 date: 2026-10-20
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [bayesian]
 keywords: [Metropolis–Hastings, MCMC, Bayesian inference, heart-rate recovery, posterior uncertainty]
 ---

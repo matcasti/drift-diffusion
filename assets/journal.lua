@@ -83,9 +83,23 @@ function Pandoc(doc)
 
   local title = str(meta.title) or ""
   local who = authors(meta)
+  -- BibTeX: apellido(s) = última palabra del nombre; URL a partir de la ruta del archivo
+  local bib_author = who or ""
+  local first, last = bib_author:match("^(.-)%s+(%S+)$")
+  if first then bib_author = last .. ", " .. first end
+  local path = (quarto and quarto.doc and quarto.doc.input_file) or ""
+  local slug = path:match("posts/([^/]+)/index%.qmd$")
+  local url = slug and ("https://driftdiffusion.com/posts/" .. slug .. "/") or "https://driftdiffusion.com/"
+  local key = (last and last:lower():gsub("[^%a]", "") or "dd") .. tostring(y) .. (slug and slug:gsub("[^%a]", ""):sub(1, 12) or "")
+  local bib = string.format(
+    "@article{%s,\n  author  = {%s},\n  title   = {%s},\n  journal = {Drift \\& Diffusion},\n  volume  = {%d},\n  number  = {%d},\n  year    = {%d},\n  url     = {%s}\n}",
+    key, bib_author, title, y - 2025, m, y, url)
   local cite = string.format(
-    '<div class="dd-cite"><p><span class="dd-lbl">Cite as</span> %s(%d). <em>%s</em>. Drift &amp; Diffusion, %d(%d).</p></div>',
-    who and (esc(who) .. " ") or "", y, esc(title), y - 2025, m)
+    '<div class="dd-cite"><p><span class="dd-lbl">Cite as</span> %s(%d). <em>%s</em>. Drift &amp; Diffusion, %d(%d).</p>' ..
+    '<p class="dd-cite-actions"><button type="button" class="dd-act" data-copy="bibtex">Copy BibTeX</button>' ..
+    '<button type="button" class="dd-act" data-print>Print or save as PDF</button></p>' ..
+    '<pre class="dd-bibtex" hidden>%s</pre></div>',
+    who and (esc(who) .. " ") or "", y, esc(title), y - 2025, m, esc(bib))
   table.insert(doc.blocks, pandoc.RawBlock("html", cite))
   return doc
 end

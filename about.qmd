@@ -5,35 +5,80 @@ toc: false
 number-sections: false
 ---
 
-**Drift & Diffusion** is a modelling notebook. It is named after the two
-terms of a stochastic differential equation: the *drift*, which is what the
-system would do if nothing disturbed it, and the *diffusion*, which is
-everything else. Most of the interesting physiology happens in the
+::: {.dd-about-lede}
+**Drift & Diffusion** is a modelling notebook about the body as a stochastic
+system. It is named after the two terms of a stochastic differential equation:
+the *drift*, what a system would do if nothing disturbed it, and the
+*diffusion*, everything else. Most of the interesting physiology happens in the
 conversation between the two.
+:::
 
-Posts move along three axes:
+$$
+\mathrm{d}X_t \;=\; \theta\,(\mu - X_t)\,\mathrm{d}t \;+\; \sigma\,\mathrm{d}W_t
+$$
 
-- **Bayesian statistics**: inference as the updating of uncertainty, with
-  algorithms written by hand before reaching for libraries.
-- **Stochastic processes**: stochastic differential equations, state-space
-  models and filtering.
-- **Neuro-immuno-physiological modelling**: dynamical systems for autonomic
-  control, inflammation and their couplings.
+## What you will find here
 
-## Principles
+::: {.dd-axes}
+::: {.dd-axis}
+### Bayesian statistics
+Inference as the updating of uncertainty, with algorithms written by hand
+before reaching for libraries.
+:::
 
-Every post is a reproducible document: the text, the equations and the R
-code behind each figure live in the same file. Models are deliberately
-small, and simulated data are always labelled as such. Numbers quoted in
-the text are computed at render time, never copied by hand.
+::: {.dd-axis}
+### Stochastic processes
+Stochastic differential equations, state-space models and filtering, built up
+from first principles.
+:::
+
+::: {.dd-axis}
+### Physiology as dynamics
+Autonomic control, inflammation and their couplings, described by how they
+move rather than by single numbers.
+:::
+:::
+
+## Series
+
+::: {.dd-axes .dd-two}
+::: {.dd-axis}
+### [SPARK](spark.qmd)
+*The model.* Five posts on reading the two hidden drives of the heart from
+nothing but the timing of heartbeats, and on what those readings can and cannot
+mean.
+:::
+
+::: {.dd-axis}
+### [STATE](state.qmd)
+*The theory.* Two posts on describing a person's response to a challenge and
+their recovery from it, and on testing that description end to end.
+:::
+:::
+
+## How it is made
+
+- **Reproducible.** The text, the equations and the R code behind every figure
+  live in one file, and every number in the text is computed when the page is
+  built, never copied by hand.
+- **Built from scratch.** Ideas are shown with simulations whose truth is
+  known, so every claim can be checked on the page. Papers are credited as the
+  source of an idea, not used as evidence for it.
+- **Honest about limits.** Every post says what it shows and what it does not.
 
 ## Colophon
 
-The site is built with [Quarto](https://quarto.org) and R. The typeface is
-Latin Modern, the family $\LaTeX$ sets by default, and equations are
-rendered with $\KaTeX$. The palette is ink and paper, with two accents that carry meaning, as in
-the equation on the front page: <span style="color: var(--accent)">ember</span>
-for the drift and <span style="color: var(--accent2)">cyan</span> for the
-diffusion.
+Built with [Quarto](https://quarto.org) and R. Set in Latin Modern, the family
+$\LaTeX$ uses by default; equations are rendered with $\KaTeX$. The palette is
+ink and paper with two accents that carry meaning throughout the site:
+<span style="color: var(--accent)">carmine</span> for the drift
+($\theta$, $\mu$) and <span style="color: var(--accent2)">Prussian blue</span>
+for the diffusion ($\sigma$, $W$). Hover over any of those symbols in a post to
+see every place it appears.
 
-<!-- To complete: name, affiliation, contact and content licence. -->
+## Author
+
+Matías Castillo-Aguilar. Code for the site and its posts:
+<https://github.com/matcasti/drift-diffusion>.
+
+<!-- To complete: affiliation, contact and content licence. -->

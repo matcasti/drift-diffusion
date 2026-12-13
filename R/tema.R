@@ -4,10 +4,11 @@
 # Uso, en el primer bloque de cada entrada:
 #   source("R/tema.R")
 #
-# Los gráficos se dibujan en negro sobre fondo transparente y en SVG.
-# El sitio los invierte por CSS en modo oscuro, así que una sola figura
-# sirve para ambos modos. Por eso: nada de color, solo grises, tipos de
-# línea y grosor.
+# Los gráficos se dibujan en tinta sobre fondo transparente y en SVG.
+# El sitio los invierte por CSS en modo oscuro (invert + giro de tono de 180°),
+# así que una sola figura sirve para ambos modos y los colores conservan su
+# tono. El color se usa solo con significado: el drive rápido (vagal) en azul
+# de Prusia y el lento (simpático) en carmín, como la difusión y la deriva.
 # ---------------------------------------------------------------------------
 
 library(ggplot2)
@@ -33,6 +34,15 @@ if (dd_hay_fuente("Latin Modern Math") && getRversion() >= "4.0.0") {
 
 # Escala de tinta: del negro al gris claro
 dd_tinta <- c("black", "grey35", "grey55", "grey72")
+
+# Colores con significado
+dd_carmin <- "#a3161d"   # deriva; drive lento (simpático)
+dd_prusia <- "#1d3d70"   # difusión; drive rápido (vagal)
+# Color de cada panel según su nombre: «fast/vagal» azul, «slow/sympathetic» carmín, el resto tinta
+dd_col_panel <- function(lv) {
+  setNames(ifelse(grepl("fast|vagal", lv, ignore.case = TRUE), dd_prusia,
+                  ifelse(grepl("slow|sympathetic", lv, ignore.case = TRUE), dd_carmin, "black")), lv)
+}
 
 theme_dd <- function(base_size = 12.5, base_family = dd_familia) {
   theme_minimal(base_size = base_size, base_family = base_family) %+replace%

@@ -2,6 +2,8 @@
 title: "SPARK meets STATE: the whole pipeline"
 description: "From a recording of heartbeats to a profile of response and recovery, step by step: what each stage assumes, how well it recovers a known truth, what changes when the body is messier than the model, and what remains open."
 date: 2026-12-12
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [STATE series, heart rate variability]
 keywords: [SPARK, STATE, recovery time, perturbation response, state-space model, reproducibility]
 article-type: "STATE series, Part 2 of 2"
@@ -104,7 +106,8 @@ p1[, panel := factor(panel, levels = unique(panel))]
 ggplot(p1, aes(t / 60)) +
   annotate("rect", xmin = ex$t_on / 60, xmax = ex$t_off / 60, ymin = -Inf, ymax = Inf, fill = "grey85", alpha = 0.6) +
   geom_line(aes(y = est), colour = "grey50", linewidth = 0.35) +
-  geom_line(aes(y = truth), linewidth = 0.4) +
+  geom_line(aes(y = truth, colour = panel), linewidth = 0.45) +
+  scale_colour_manual(values = dd_col_panel(levels(p1$panel)), guide = "none") +
   geom_hline(data = data.table(panel = factor("Distance from rest", levels = levels(p1$panel)), y = pl$delta), aes(yintercept = y), linetype = "dashed", colour = "grey35") +
   geom_vline(xintercept = (ex$t_off + ex$T_true) / 60, linewidth = 0.4) +
   geom_vline(xintercept = (ex$t_off + ex$T_est) / 60, linewidth = 0.4, linetype = "dotted") +
@@ -282,6 +285,10 @@ What building and stress-testing the pipeline taught us, as a checklist:
    the beats: respiration and a measure of sympathetic influence help, and so
    do pharmacological or postural manipulations. Without them, the split
    depends on the spectral anchor.
+
+::: {.column-margin .dd-note}
+**Censored.** If someone has not recovered when the recording ends, we know only that their recovery takes longer than what we saw, not how long it takes.
+:::
 
 ## Try it yourself {#sec-try}
 

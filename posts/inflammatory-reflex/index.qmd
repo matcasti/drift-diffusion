@@ -2,6 +2,8 @@
 title: "The inflammatory reflex as a stochastic dynamical system"
 description: "A minimal R model of the neuro-immune circuit that restrains inflammation: three equations, a vagal feedback loop and noise. We simulate vagotomy and stimulation, and measure what feedback does to the variability of the response."
 date: 2026-11-10
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [neuro-immuno-physiology, stochastic processes]
 keywords: [inflammatory reflex, vagus nerve, feedback control, stochastic dynamics, cytokines]
 ---

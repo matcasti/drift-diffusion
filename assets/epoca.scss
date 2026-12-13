@@ -162,3 +162,282 @@ main.content h2 > .header-section-number {
   }
 }
 
+
+// ---- Series: marcas de avance -------------------------------------------
+.dd-series-top .dd-marks {
+  display: inline-flex;
+  gap: 0.32rem;
+  margin-left: 0.7rem;
+  vertical-align: 0.08em;
+  a {
+    display: inline-block;
+    width: 0.95rem;
+    height: 0.2rem;
+    border-radius: 1px;
+    background: var(--rule);
+    transition: background-color 0.2s ease;
+    &.is-read {
+      background: color-mix(in srgb, var(--accent2) 45%, var(--rule));
+    }
+    &.is-here {
+      background: var(--accent);
+    }
+    &:hover {
+      background: var(--accent2);
+    }
+    &:focus-visible {
+      outline: 1px solid var(--accent2);
+      outline-offset: 3px;
+    }
+  }
+}
+
+// ---- Símbolos con significado --------------------------------------------
+.dd-sym {
+  transition: background-color 0.15s ease;
+  border-radius: 2px;
+}
+.dd-sym-drift {
+  color: var(--accent);
+}
+.dd-sym-diff {
+  color: var(--accent2);
+}
+.dd-sym.is-lit {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 14%, transparent);
+}
+
+// ---- Citar: botones discretos --------------------------------------------
+.dd-cite .dd-cite-actions {
+  margin-top: 0.55rem !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+}
+.dd-act {
+  all: unset;
+  cursor: pointer;
+  font-family: var(--caps);
+  font-size: 0.86rem;
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: var(--accent2);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent2) 40%, transparent);
+  &:hover {
+    border-bottom-color: var(--accent2);
+  }
+  &:focus-visible {
+    outline: 1px solid var(--accent2);
+    outline-offset: 2px;
+  }
+}
+
+// ---- Notas al margen (definiciones) ---------------------------------------
+.column-margin.dd-note,
+.dd-note.column-margin {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+  padding-left: 0.7rem;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  p {
+    margin: 0 0 0.4rem;
+    text-align: left;
+    hyphens: auto;
+  }
+  strong {
+    color: var(--ink);
+    font-weight: 700;
+  }
+}
+
+// ---- Accesibilidad: salto al contenido y foco visible ---------------------
+.dd-skip {
+  position: absolute;
+  left: 0.6rem;
+  top: -3rem;
+  z-index: 3000;
+  padding: 0.4rem 0.8rem;
+  background: var(--ink);
+  color: var(--paper) !important;
+  text-decoration: none;
+  &:focus {
+    top: 0.6rem;
+  }
+}
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent2);
+  outline-offset: 2px;
+}
+
+// ---- Interactivos (Observable) --------------------------------------------
+.dd-live {
+  margin: 1.6rem 0 2rem;
+  padding: 1rem 1.1rem 0.8rem;
+  border-top: 2px solid var(--accent2);
+  background: var(--wash);
+  form {
+    font-size: 0.9rem;
+  }
+  .dd-live-h {
+    margin: 0 0 0.6rem;
+    font-family: var(--caps);
+    font-size: 0.86rem;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+    color: var(--accent2);
+  }
+  svg {
+    max-width: 100%;
+    height: auto;
+    font-family: var(--serif);
+  }
+  .observablehq--error {
+    color: var(--accent);
+  }
+}
+
+// ---- Impresión: una separata limpia ---------------------------------------
+@media print {
+  @page {
+    margin: 18mm 16mm;
+  }
+  .navbar,
+  #quarto-margin-sidebar,
+  #quarto-sidebar,
+  .dd-series-nav,
+  .dd-series-top,
+  .dd-cite-actions,
+  .dd-skip,
+  .dd-live,
+  .nav-footer,
+  .code-copy-button,
+  details.code-fold,
+  .dd-play {
+    display: none !important;
+  }
+  body::before,
+  html::before {
+    display: none !important;
+  }
+  main.content {
+    max-width: none !important;
+  }
+  figure,
+  .quarto-figure,
+  table {
+    break-inside: avoid;
+  }
+  h2,
+  h3 {
+    break-after: avoid;
+  }
+  a[href^="http"]::after {
+    content: "";
+  }
+}
+
+// ---- Página 404 -------------------------------------------------------------
+.dd-lost {
+  text-align: center;
+  canvas {
+    display: block;
+    width: 100%;
+    height: clamp(180px, 34vh, 300px);
+    margin: 0 0 1.4rem;
+  }
+  p {
+    max-width: 30rem;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+    hyphens: none;
+  }
+}
+
+// ---- About ------------------------------------------------------------------
+.dd-about-lede p {
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.dd-axes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  margin: 1rem 0 1.6rem;
+  &.dd-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dd-axis {
+    padding-top: 0.7rem;
+    border-top: 2px solid var(--ink);
+    h3 {
+      margin: 0 0 0.4rem;
+      font-size: 1.08rem;
+      a {
+        text-decoration: none;
+        color: var(--accent);
+      }
+    }
+    p {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      text-align: left;
+      hyphens: auto;
+    }
+  }
+}
+@include media-breakpoint-down(md) {
+  .dd-axes,
+  .dd-axes.dd-two {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+// ---- Controles de los interactivos (Observable Inputs) --------------------
+.dd-live {
+  input[type="range"] {
+    accent-color: var(--accent2);
+  }
+  input[type="number"],
+  input[type="text"] {
+    width: 4.6em;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font: inherit;
+    padding: 0 0.3em;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    accent-color: var(--accent);
+  }
+  button {
+    all: unset;
+    cursor: pointer;
+    padding: 0.22rem 0.75rem;
+    font-family: var(--caps);
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    text-transform: lowercase;
+    color: var(--accent2);
+    border: 1px solid color-mix(in srgb, var(--accent2) 55%, transparent);
+    border-radius: 2px;
+    &:hover {
+      background: color-mix(in srgb, var(--accent2) 9%, transparent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--accent2);
+      outline-offset: 2px;
+    }
+  }
+  label {
+    color: var(--muted);
+  }
+}

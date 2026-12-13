@@ -58,6 +58,15 @@ Siete entradas, en dos series, explican de menos a más y para público no matem
 
 Todas llevan el campo `part` (que ordena el listado cuando comparten fecha). Para añadir una serie nueva: página índice propia, una entrada nueva en `menu:` de `_quarto.yml` y la misma estructura de cabecera (`.dd-series-top`) y pie (`.dd-series-nav`) en sus entradas. Las cifras de los textos salen de `data/series/*.rds`, que genera `Rscript R/series/compute.R` (unos 20 minutos; ver `R/series/README.md`); las entradas solo leen y dibujan, así que renderizan rápido. Los resultados publicados de los dos artículos se citan, no se recalculan, y cada entrada lo dice.
 
+## Acabado del sitio
+
+- **Tarjetas sociales**: `Rscript R/cards.R` regenera `posts/<slug>/card.png` y `assets/cards/home.png` (1200×630, Latin Modern de TinyTeX). Cada entrada las declara con `image: card.png`. Vuelve a correrlo al crear una entrada o cambiar un título.
+- **Series**: las marcas de avance se construyen en `assets/sitio.html` a partir del mapa `SERIES` (slugs en orden). Al añadir una parte o una serie, actualízalo junto con el menú de `_quarto.yml`.
+- **Interactivos**: bloques `{ojs}` dentro de `::: {.dd-live}` (Observable JS, incluido en Quarto; no hay que instalar nada). Los datos de R pasan con `ojs_define()`.
+- **Notas al margen**: `::: {.column-margin .dd-note}`.
+- **Símbolos con color**: θ y μ (deriva) en carmín, σ y W (difusión) en azul de Prusia, en las series, la entrada de Ornstein–Uhlenbeck, la portada y About.
+- **Citar**: el filtro `assets/journal.lua` añade a cada entrada el bloque «Cite as» con BibTeX copiable y un botón de impresión; la hoja de impresión de `assets/epoca.scss` produce una separata limpia. `google-scholar: true` emite las etiquetas `citation_*`.
+
 ## Escribir una entrada
 
 Cada entrada es una carpeta con un `index.qmd`. El preámbulo mínimo:

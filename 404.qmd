@@ -1,11 +1,59 @@
 ---
-title: "404"
+title: "Page not found"
 toc: false
 number-sections: false
 ---
+
+::: {.dd-lost}
+
+```{=html}
+<canvas id="dd-lost" aria-hidden="true"></canvas>
+```
 
 $$
 \Pr(\text{page} \mid \text{URL}) = 0
 $$
 
-This page does not exist. Back to the [index](index.qmd).
+Without drift, a path has nothing pulling it home: it wanders off and does not
+come back. The page you were looking for seems to have done the same.
+
+[Back to the contents](/index.qmd){.dd-lost-link} · [The SPARK series](/spark.qmd) · [The STATE series](/state.qmd)
+
+:::
+
+```{=html}
+<script>
+(function () {
+  // Movimiento browniano puro (sin deriva): cada trayectoria se aleja sin volver.
+  var c = document.getElementById("dd-lost");
+  if (!c || !c.getContext) return;
+  var ctx = c.getContext("2d"), W = 0, H = 0, K = 7, paths = [], t = 0;
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var g = function () { var u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+  var size = function () {
+    var r = c.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.round(r.width); H = Math.round(r.height); c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    paths = []; for (var k = 0; k < K; k++) paths.push([0]); t = 0;
+  };
+  var css = function (v, f) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || f; };
+  var draw = function () {
+    ctx.clearRect(0, 0, W, H);
+    var mid = H / 2, sc = H / 9;
+    ctx.strokeStyle = css("--accent", "#a3161d"); ctx.globalAlpha = 0.9; ctx.setLineDash([4, 5]); ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(W, mid); ctx.stroke(); ctx.setLineDash([]);
+    for (var k = 0; k < K; k++) {
+      ctx.strokeStyle = k === 0 ? css("--ink", "#17150f") : css("--accent2", "#1d3d70");
+      ctx.globalAlpha = k === 0 ? 0.9 : 0.35; ctx.lineWidth = k === 0 ? 1.4 : 0.9;
+      ctx.beginPath(); var p = paths[k];
+      for (var i = 0; i < p.length; i++) { var x = i, y = mid - p[i] * sc; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  };
+  var stepAll = function (n) { for (var j = 0; j < n; j++) { if (paths[0].length >= W) return false; for (var k = 0; k < K; k++) { var p = paths[k]; p.push(p[p.length - 1] + 0.11 * g()); } } return true; };
+  var loop = function () { if (stepAll(reduce ? 1 : 2)) { draw(); requestAnimationFrame(loop); } else { draw(); } };
+  size(); window.addEventListener("resize", function () { size(); requestAnimationFrame(loop); });
+  requestAnimationFrame(loop);
+})();
+</script>
+```

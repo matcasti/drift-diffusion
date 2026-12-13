@@ -9,6 +9,7 @@ project:
     - "posts/**/*.qmd"
 
 lang: en
+google-scholar: true
 
 website:
   title: "Drift & Diffusion"
@@ -16,6 +17,10 @@ website:
   # URL pública (necesaria para el RSS, el sitemap y las tarjetas sociales).
   site-url: "https://driftdiffusion.com"
   favicon: assets/favicon.svg
+  image: assets/cards/home.png
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
   back-to-top-navigation: true
   search:
     location: navbar
@@ -66,6 +71,8 @@ format:
     html-math-method:
       method: katex
       url: "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/"
+    include-in-header: assets/cabeza.html
+    include-before-body: assets/antes.html
     include-after-body: assets/sitio.html
     grid:
       sidebar-width: 220px

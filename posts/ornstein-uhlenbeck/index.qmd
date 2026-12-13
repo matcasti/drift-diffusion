@@ -2,6 +2,8 @@
 title: "The Ornstein–Uhlenbeck process: noise with memory"
 description: "The simplest mean-reverting stochastic differential equation: its exact solution, how to simulate it without bias, and why its most interesting parameter is also the hardest to estimate."
 date: 2026-11-01
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [stochastic processes]
 keywords: [stochastic differential equations, Ornstein–Uhlenbeck, mean reversion, Euler–Maruyama, parameter estimation]
 ---

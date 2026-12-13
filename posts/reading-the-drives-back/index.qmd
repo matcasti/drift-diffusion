@@ -2,6 +2,8 @@
 title: "Reading the drives back from the beats"
 description: "How a pacemaker turns drives into beats, and how a running best guess with honest error bars can run the film backwards, beat by beat, without windows."
 date: 2026-11-30
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [SPARK series, heart rate variability]
 keywords: [integrate-and-fire, Kalman filter, state-space model, latent drives, uncertainty]
 article-type: "SPARK series, Part 3 of 5"
@@ -93,6 +95,10 @@ interpolation, even though the beats arrive at irregular times
 [@castilloaguilar2026spark; @kalman1960new].
 :::
 
+::: {.column-margin .dd-note}
+**Kalman filter.** A recipe for updating a best guess, and its uncertainty, each time a new measurement arrives, weighting the two by how far each can be trusted.
+:::
+
 ## From beats back to drives {#sec-filter}
 
 How do you estimate two things you cannot see from one thing you can? Think
@@ -147,8 +153,9 @@ dd <- d[t <= 300]
 ggplot(dd, aes(t / 60)) +
   geom_ribbon(aes(ymin = lo, ymax = hi), fill = "grey70", alpha = 0.55) +
   geom_line(aes(y = est), colour = "grey35", linewidth = 0.35) +
-  geom_line(aes(y = truth), linewidth = 0.4) +
+  geom_line(aes(y = truth, colour = drive), linewidth = 0.45) +
   facet_wrap(~drive, ncol = 1, scales = "free_y") +
+  scale_colour_manual(values = dd_col_panel(levels(dd$drive)), guide = "none") +
   labs(x = "Time (minutes)", y = "Effect on heart rate (beats per minute)")
 ```
 
@@ -185,6 +192,69 @@ estimated variance ratio is about half the true one. SPARK does not estimate
 that ratio freely from the beats; it takes it from the recording's spectrum,
 an assumption we explain in Part 4, and it is the least certain element of the
 reconstruction. We will meet this limitation again.
+
+:::: {.dd-live}
+::: {.dd-live-h}
+Try it: the filter reading, beat by beat
+:::
+
+Move the slider, or press play, to hand SPARK the beats one at a time. The dark
+lines are the truth it never sees; the coloured line and band are its reading so
+far.
+
+```{r}
+#| label: ojs-data
+#| include: false
+st5 <- rec$states; sm5 <- rec$sim; k5 <- sm5$t <= 300
+ojs_define(beats = data.frame(t = sm5$t[k5] / 60,
+                              fp = -60 * sm5$x_p[k5], fs = 60 * sm5$x_s[k5],
+                              ep = -60 * st5$X_p[k5], es = 60 * st5$X_s[k5],
+                              sp = 60 * 1.96 * sqrt(st5$X_p_var[k5]), ss = 60 * 1.96 * sqrt(st5$X_s_var[k5])))
+```
+
+```{ojs}
+//| echo: false
+// Ruido reproducible: el mismo generador para cualquier valor de los deslizadores
+ddRng3 = (seed) => {
+  let a = (seed * 2654435761) >>> 0;
+  const u = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return () => { let x = 0, y = 0; while (!x) x = u(); while (!y) y = u(); return Math.sqrt(-2 * Math.log(x)) * Math.cos(2 * Math.PI * y); };
+}
+ddColor = (v, f) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || f
+```
+
+```{ojs}
+//| echo: false
+B = transpose(beats)
+viewof k = Inputs.range([2, B.length], {value: 60, step: 1, label: "Beats read"})
+viewof playing = Inputs.toggle({label: "Play", value: false})
+```
+
+```{ojs}
+//| echo: false
+upto = {
+  if (!playing) { yield k; return; }
+  for (let i = Math.min(k, B.length - 2); i <= B.length; i += 2) { yield i; await Promises.delay(35); }
+}
+drivePlot = (key, est, sd, label, color) => {
+  const seen = B.slice(0, upto);
+  return Plot.plot({
+    height: 170, marginLeft: 44, style: {fontFamily: "inherit", fontSize: "13px", background: "transparent"},
+    x: {label: "Time (minutes)", domain: [0, B[B.length - 1].t]},
+    y: {label: label, grid: true},
+    marks: [
+      Plot.lineY(B, {x: "t", y: key, strokeOpacity: 0.85, strokeWidth: 1}),
+      Plot.areaY(seen, {x: "t", y1: d => d[est] - d[sd], y2: d => d[est] + d[sd], fill: color, fillOpacity: 0.18}),
+      Plot.lineY(seen, {x: "t", y: est, stroke: color, strokeWidth: 1.4}),
+      Plot.ruleX([seen[seen.length - 1].t], {strokeOpacity: 0.4, strokeDasharray: "3,3"})
+    ]
+  });
+}
+html`<div>${drivePlot("fp", "ep", "sp", "Fast drive (bpm)", ddColor("--accent2", "#1d3d70"))}${drivePlot("fs", "es", "ss", "Slow drive (bpm)", ddColor("--accent", "#a3161d"))}</div>`
+```
+
+::::
 
 ## An easy case, on purpose {#sec-easy}
 

@@ -2,6 +2,8 @@
 title: "When the data cannot decide"
 description: "The same heartbeats can be explained by different pairs of drives. Why, when this happens even in principle, how it shows up in practice, and the guard rails SPARK adds to get a single answer, at a cost."
 date: 2026-12-03
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [SPARK series, heart rate variability]
 keywords: [identifiability, priors, likelihood ridge, spectral anchor, regularisation]
 article-type: "SPARK series, Part 4 of 5"
@@ -39,6 +41,10 @@ SPARK reconstructed two drives from the beats, but **would another pair of
 drives have explained the same beats just as well?** If so, a clean-looking
 reconstruction means little. This is the problem of **identifiability**, and
 it is the most important idea in the whole series.
+
+::: {.column-margin .dd-note}
+**Identifiable.** A quantity is identifiable when different values of it always produce different data, so that enough data can tell them apart.
+:::
 
 ## One voice or two? {#sec-choir}
 

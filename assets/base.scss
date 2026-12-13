@@ -510,7 +510,8 @@ figure img,
   // en modo oscuro basta invertirlos.
   .cell-output-display img,
   img.dd-invert {
-    filter: invert(1);
+    // invertir y girar el tono 180°: el negro pasa a blanco y los colores conservan su tono
+    filter: invert(1) hue-rotate(180deg);
   }
 }
 figcaption,

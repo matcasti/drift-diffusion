@@ -2,6 +2,8 @@
 title: "The heart is not a metronome"
 description: "A beat every 0.8 seconds? Not quite. Why the time between heartbeats keeps changing, what two nerves have to do with it, and why one summary number cannot capture the pattern."
 date: 2026-11-16
+image: card.png
+image-alt: "Title card: the drift slope field with Ornstein–Uhlenbeck paths diffusing through it."
 categories: [SPARK series, heart rate variability]
 keywords: [heart rate variability, RR interval, autonomic nervous system, vagal, sympathetic]
 article-type: "SPARK series, Part 1 of 5"
@@ -43,6 +45,10 @@ consecutive beats, which clinicians call the **RR interval** (it is measured
 between the sharp R peaks of the electrocardiogram), changes from one beat to
 the next, all the time, even in a healthy person lying perfectly still.
 
+::: {.column-margin .dd-note}
+**RR interval.** The time between two consecutive R peaks of the electrocardiogram, the sharp spike of each beat. At 75 beats per minute it averages 0.8 seconds.
+:::
+
 @fig-rr shows ten minutes of that, from a simulated person. We simulate on
 purpose: with a simulation we know exactly what produced each wiggle, which is
 what the rest of this series needs. Real recordings look just like it.
@@ -64,6 +70,10 @@ variation is called **heart rate variability**, or HRV. It is one of the most
 widely used measures in physiology and psychology [@taskforce1996heart], and a
 heart that varies is, as a rule, a heart that is listening to the rest of the
 body.
+
+::: {.column-margin .dd-note}
+**SDNN and RMSSD.** The two classic HRV summaries: the standard deviation of all the intervals, and the typical size of the change from one interval to the next.
+:::
 
 ## Two pedals, two drivers {#sec-pedals}
 
