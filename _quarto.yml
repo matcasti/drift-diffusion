@@ -7,6 +7,8 @@ project:
   render:
     - "*.qmd"
     - "posts/**/*.qmd"
+  resources:
+    - "assets/katex/**"
 
 lang: en
 google-scholar: true
@@ -70,7 +72,7 @@ format:
     respect-user-color-scheme: true
     html-math-method:
       method: katex
-      url: "https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/"
+      url: "/assets/katex/"   # KaTeX 0.16.22 alojado en el sitio (MIT; ver assets/katex/LICENSE)
     include-in-header: assets/cabeza.html
     include-before-body: assets/antes.html
     include-after-body: assets/sitio.html

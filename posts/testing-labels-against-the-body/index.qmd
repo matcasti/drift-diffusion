@@ -70,7 +70,7 @@ was told nothing about any drug.
 
 ```{r}
 #| label: fig-drugs
-#| fig-cap: "Size of the fluctuations of each reconstructed drive under each virtual drug, as a fraction of the same person's size under placebo. Grey points: the simulated people. Black bar: the true change we built in. A value of 1 means no change; about 0.32 means the drug shrank the drive to a third. Logarithmic axis."
+#| fig-cap: "Size of the fluctuations of each reconstructed drive under each virtual drug, as a fraction of the same person's size under placebo. Grey points: the simulated people. Coloured bar: the true change we built in. A value of 1 means no change; about 0.32 means the drug shrank the drive to a third. Logarithmic axis."
 d  <- copy(lab$drugs)
 pl <- d[cond == "placebo", .(person, p0 = sd_p_est, s0 = sd_s_est, tp0 = sd_p_true, ts0 = sd_s_true)]
 d  <- merge(d[cond != "placebo"], pl, by = "person")
@@ -135,7 +135,7 @@ nothing happens at all, analysed in the same way at an arbitrary "onset".
 
 ```{r}
 #| label: fig-tilt
-#| fig-cap: "The first of the simulated tilts. The vertical line marks the tilt. Each panel shows the effect of one drive on heart rate, in beats per minute, relative to its level before the tilt: true (dark) and SPARK's reconstruction (grey)."
+#| fig-cap: "The first of the simulated tilts. The vertical line marks the tilt. Each panel shows the effect of one drive on heart rate, in beats per minute, relative to its level before the tilt: true (coloured) and SPARK's reconstruction (grey)."
 ex <- copy(lab$tilt$example); t0 <- ex$t0[1]; pre <- ex$t < t0 - 10
 ex[, `:=`(fp_t = -60 * (x_p_true - mean(x_p_true[pre])), fp_e = -60 * (x_p_est - mean(x_p_est[pre])),
           fs_t =  60 * (x_s_true - mean(x_s_true[pre])), fs_e =  60 * (x_s_est - mean(x_s_est[pre])))]

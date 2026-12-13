@@ -97,7 +97,7 @@ ex <- tb[seed == ex_seed]; pa <- pl$paths[[as.character(ex_seed)]]
 
 ```{r}
 #| label: fig-example
-#| fig-cap: "One simulated exercise test. The shaded band is the exercise. Top two panels: true effect of each drive on heart rate (dark) and SPARK's estimate (grey), in beats per minute. Bottom: distance from the resting region in units of resting variability, true (dark) and estimated (grey); the dashed line is the tolerance for being back at rest, and the vertical marks show when the true (solid) and estimated (dotted) recovery end."
+#| fig-cap: "One simulated exercise test. The shaded band is the exercise. Top two panels: true effect of each drive on heart rate (blue for the fast drive, carmine for the slow one) and SPARK's estimate (grey), in beats per minute. Bottom: distance from the resting region in units of resting variability, true (dark) and estimated (grey); the dashed line is the tolerance for being back at rest, and the vertical marks show when the true (solid) and estimated (dotted) recovery end."
 p1 <- rbind(
   data.table(panel = "Fast drive (vagal-like)", t = pa$t, truth = -60 * pa$x_p_true, est = -60 * pa$x_p_est),
   data.table(panel = "Slow drive (sympathetic-like)", t = pa$t, truth = 60 * pa$x_s_true, est = 60 * pa$x_s_est),
