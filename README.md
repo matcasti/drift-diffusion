@@ -65,6 +65,7 @@ Todas llevan el campo `part` (que ordena el listado cuando comparten fecha). Par
 - **Interactivos**: bloques `{ojs}` dentro de `::: {.dd-live}` (Observable JS, incluido en Quarto; no hay que instalar nada). Los datos de R pasan con `ojs_define()`.
 - **Notas al margen**: `::: {.column-margin .dd-note}`.
 - **Símbolos con color**: θ y μ (deriva) en carmín, σ y W (difusión) en azul de Prusia, en las series, la entrada de Ornstein–Uhlenbeck, la portada y About.
+- **Separatas en PDF**: cada entrada se renderiza también con Typst (incluido en Quarto) a `posts/<slug>/index.pdf`, enlazado desde el bloque «Cite as». Diseño en `assets/typst/typst-template.typ`; `assets/offprint.lua` adapta el contenido al papel (quita interactivos y navegación, da estilo a epígrafes, notas e historia, y apunta los enlaces internos al sitio). Los resultados de R se congelan también para este formato (`_freeze/.../typ.json`), así que Actions no ejecuta R.
 - **Citar**: el filtro `assets/journal.lua` añade a cada entrada el bloque «Cite as» con BibTeX copiable y un botón de impresión; la hoja de impresión de `assets/epoca.scss` produce una separata limpia. `google-scholar: true` emite las etiquetas `citation_*`.
 
 ## Escribir una entrada
