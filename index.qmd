@@ -28,13 +28,11 @@ listing:
 
 ::::: {.dd-hero}
 
-:::: {.dd-hero-inner}
+```{=html}
+<canvas id="dd-paths" aria-hidden="true"></canvas>
+```
 
-::: {.dd-masthead}
-[Vol. I]{.dd-mh-side}
-[Experiments in stochastic physiology]{.dd-mh-mid}
-[MMXXVI]{.dd-mh-side}
-:::
+:::: {.dd-hero-inner}
 
 [Drift *&* Diffusion]{.dd-title role="heading" aria-level="1"}
 
@@ -48,11 +46,7 @@ $$
 
 ::::
 
-```{=html}
-<div class="dd-drum"><canvas id="dd-paths" aria-hidden="true"></canvas></div>
-```
-
-[[Fig. 0.]{.dd-capnum} A kymogram, drawn live: Ornstein–Uhlenbeck paths scratched onto a turning drum of smoked paper, as in a nineteenth-century physiology laboratory. The red line is the mean *μ*; it follows your pointer. Ticks mark seconds.]{.dd-hero-note}
+[The short strokes are the drift field $\theta(\mu - x)$; the lines are paths diffusing through it, computed live. Move the pointer to move the mean.]{.dd-hero-note}
 
 :::::
 

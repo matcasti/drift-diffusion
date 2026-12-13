@@ -1,11 +1,10 @@
 /*-- scss:rules --*/
 // ---------------------------------------------------------------------------
 // Época: the golden age of physics, without losing the physiology.
-// The site reads as a bound journal of around 1905 (Modern type, § sections,
-// periods in the running heads), and its one moving object is a kymograph:
-// a drum of smoked paper on which the live Ornstein–Uhlenbeck paths are
-// scratched, as on the recording drums of Ludwig's and Marey's laboratories.
-// Spend the boldness on the drum; keep everything else quiet and compact.
+// Elegant and mathematical rather than old: Modern type, § sections and
+// periods in the running heads, two recording inks (carmine and Prussian).
+// One live figure on the cover (the drift field and its paths); everything
+// else quiet, precise and compact.
 // ---------------------------------------------------------------------------
 
 :root {
@@ -13,124 +12,71 @@
   --chalk: #{$chalk};
 }
 
-// ---- Portada: portadilla de revista + quimógrafo -------------------------
+// ---- Portada: el campo de deriva y las trayectorias, sobre el mismo papel ----
+// Nada de bandas ni marcos: el gráfico vive en la página. Un campo de
+// pendientes θ(μ − x), como en un libro de ecuaciones diferenciales, y las
+// trayectorias que lo atraviesan. El texto respira sobre un halo de papel.
 .dd-hero {
-  min-height: 0 !important;
-  margin-top: -0.4rem;
-  margin-bottom: 1.6rem;
-  padding: clamp(1.2rem, 3.5vh, 2.4rem) 0 0;
+  min-height: clamp(30rem, 78vh, 46rem) !important;
+  min-height: clamp(30rem, 78svh, 46rem) !important;
+  margin-top: -1rem;
+  margin-bottom: 2rem;
+  padding: 0;
+  justify-content: flex-start;
   border-bottom: 0;
-  &::before,
-  &::after {
+  &::before {
     display: none !important;
+  }
+  canvas {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 9%, #000 91%, transparent 100%);
+    transform: none !important;
   }
 }
 .dd-hero-inner {
-  margin-top: 0;
-  padding: 0 1.4rem;
+  margin-top: clamp(1.2rem, 7vh, 4.5rem);
+  padding: 1.6rem 2rem 1.4rem;
   max-width: 44rem;
-  background: none;
   transform: none !important;
   opacity: 1 !important;
-
-  .dd-masthead p {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 0.32rem 0 0.26rem;
-    border-top: 3px double var(--ink);
-    border-bottom: 1px solid var(--ink);
-    font-family: var(--caps);
-    font-size: 0.86rem;
-    letter-spacing: 0.1em;
-    text-transform: lowercase;
-    color: var(--ink);
-  }
-  .dd-mh-mid {
-    font-family: var(--serif);
-    font-style: italic;
-    font-size: 0.98rem;
-    letter-spacing: 0;
-    text-transform: none;
-    color: var(--muted);
-  }
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--paper) 96%, transparent) 0,
+    color-mix(in srgb, var(--paper) 86%, transparent) 58%,
+    transparent 100%
+  );
   .dd-title {
-    font-size: clamp(1.9rem, 0.7rem + 4.1vw, 3.9rem);
-    letter-spacing: 0.07em;
-    white-space: nowrap;
-    text-transform: uppercase;
+    font-size: clamp(2.6rem, 1.2rem + 5.6vw, 5.2rem);
+    letter-spacing: -0.01em;
     line-height: 1;
-    margin: clamp(0.9rem, 2.4vh, 1.5rem) 0 0.15rem;
+    margin: 0 0 0.3rem;
     em {
-      text-transform: none;
-      letter-spacing: 0;
+      font-size: 0.8em;
     }
   }
   .dd-eq {
-    margin: 0.35rem 0 0.15rem;
+    margin: 0.5rem 0 0.35rem;
   }
   .dd-lede {
-    font-size: 1.02rem;
-    max-width: 30rem;
+    font-size: 1.04rem;
+    max-width: 27rem;
     color: var(--muted);
   }
 }
 .dd-scroll {
   display: none !important;
 }
-
-// El tambor: papel ahumado visto de lado, con el sombreado de un cilindro
-.dd-drum {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  height: clamp(150px, 25vh, 240px);
-  margin-top: clamp(1.1rem, 3vh, 1.9rem);
-  overflow: hidden;
-  touch-action: pan-y;
-  cursor: crosshair;
-  background:
-    linear-gradient(
-      to bottom,
-      rgba(0, 0, 0, 0.7) 0,
-      rgba(0, 0, 0, 0) 20%,
-      rgba(255, 236, 205, 0.05) 46%,
-      rgba(0, 0, 0, 0) 74%,
-      rgba(0, 0, 0, 0.75) 100%
-    ),
-    radial-gradient(130% 90% at 50% 46%, #2b241b 0, var(--soot) 72%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 240, 215, 0.12),
-    inset 0 -1px 0 rgba(255, 240, 215, 0.08);
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: url("assets/grano.svg") 0 0 / 320px 320px;
-    mix-blend-mode: overlay;
-    opacity: 0.28;
-  }
-}
-.dd-hero .dd-drum canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  -webkit-mask-image: none;
-  mask-image: none;
-  transform: none !important;
-}
 .dd-hero-note {
-  display: block;
-  position: static;
-  max-width: 42rem;
-  margin: 0.75rem auto 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.9rem;
+  margin: 0 auto;
+  max-width: 34rem;
   padding: 0 1.4rem;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   line-height: 1.45;
-  color: var(--muted);
+  color: var(--faint);
   text-align: center !important;
   text-wrap: balance;
 }
@@ -182,31 +128,13 @@ main.content h2 > .header-section-number {
   margin-top: 0.35rem;
 }
 
-@media (max-width: 520px) {
-  .dd-hero-inner .dd-title {
-    white-space: normal;
-  }
-  .dd-hero-inner .dd-mh-mid {
-    display: none;
-  }
-}
-.dd-hero-inner .dd-mh-side {
-  white-space: nowrap;
-}
 @include media-breakpoint-down(md) {
-  .dd-hero-inner .dd-masthead p {
-    font-size: 0.74rem;
-    letter-spacing: 0.06em;
+  .dd-hero {
+    min-height: clamp(27rem, 70svh, 36rem) !important;
   }
-  .dd-hero-inner .dd-mh-mid {
-    font-size: 0.84rem;
-  }
-  .dd-drum {
-    height: 150px;
+  .dd-hero-inner {
+    margin-top: 1rem;
+    padding: 1.2rem 1.2rem 1rem;
   }
 }
-@media print {
-  .dd-drum {
-    display: none;
-  }
-}
+
