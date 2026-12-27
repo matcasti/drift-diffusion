@@ -45,7 +45,7 @@ website:
         href: index.xml
         aria-label: "RSS"
   page-footer:
-    center: "Set in Latin Modern, a descendant of the Modern faces of the early physics journals. Figures drawn in R. © 2026."
+    center: "[Matías Castillo-Aguilar](https://matcasti.github.io/matcasti/?lang=en) · [CardioTrace](https://matcasti.github.io/CardioTrace/) · [HRV Studio](https://matcasti.github.io/HRV-Studio/) · [SPARK app](https://matcasti.github.io/SPARK-app/) · [CardioCurveR](https://matcasti.github.io/CardioCurveR/) · [writR](https://matcasti.github.io/writR/) · [HRV workshop](https://matcasti.github.io/matcasti/?lang=en#cursos)<br>Set in Latin Modern, a descendant of the Modern faces of the early physics journals. Figures drawn in R. © 2026."
 
 # Pies al estilo de revista: «Fig. 1.» y «Table I.» (se componen en versalitas)
 crossref:

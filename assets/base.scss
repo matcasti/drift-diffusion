@@ -802,8 +802,12 @@ div.callout {
   padding: 1.6rem 1rem;
   margin-top: 4rem;
   min-height: 0;
+  line-height: 1.9;
   p {
     margin: 0;
+  }
+  a {
+    color: var(--ink);
   }
 }
 #quarto-back-to-top {

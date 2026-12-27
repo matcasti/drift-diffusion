@@ -86,4 +86,10 @@ Avenida Bulnes 01855, Punta Arenas, Chile
 [matias.castillo@umag.cl](mailto:matias.castillo@umag.cl) · ORCID [0000-0001-7291-247X](https://orcid.org/0000-0001-7291-247X) · Code: [github.com/matcasti/drift-diffusion](https://github.com/matcasti/drift-diffusion)
 :::
 
+My research, publications and courses are on [my website](https://matcasti.github.io/matcasti/?lang=en). I also make
+free tools for heart rate variability: [CardioTrace](https://matcasti.github.io/CardioTrace/) records RR
+intervals in real time, [HRV Studio](https://matcasti.github.io/HRV-Studio/) analyses them, the
+[SPARK app](https://matcasti.github.io/SPARK-app/) runs the model of the SPARK series on your own
+recordings, and [CardioCurveR](https://matcasti.github.io/CardioCurveR/) and [writR](https://matcasti.github.io/writR/) are R packages.
+
 <!-- To complete: content licence. -->
