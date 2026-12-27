@@ -799,7 +799,8 @@ div.callout {
   font-size: 0.86rem;
   letter-spacing: 0.08em;
   text-transform: lowercase;
-  padding: 1.6rem 1rem;
+  // el botón flotante «Back to top» queda bajo los enlaces, no encima
+  padding: 1.6rem 1rem 6.5rem;
   margin-top: 4rem;
   min-height: 0;
   line-height: 1.9;
@@ -1025,7 +1026,7 @@ main.content:has(.dd-hero) > #title-block-header {
     text-decoration: none;
     color: inherit;
   }
-  // «No. 03 … Título ······· fecha», como una tabla de contenidos
+  // «03 … Título ······· fecha», como una tabla de contenidos
   .dd-num {
     font-family: var(--caps);
     font-size: 0.95rem;
@@ -1134,7 +1135,7 @@ main.content:has(.dd-hero) > #title-block-header {
   .dd-reveal {
     opacity: 0;
     transform: translateY(10px);
-    transition: opacity 0.6s ease, transform 0.6s ease;
+    transition: opacity 0.4s ease, transform 0.4s ease;
   }
   .dd-reveal.dd-in {
     opacity: 1;

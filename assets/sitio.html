@@ -431,6 +431,13 @@
     window.addEventListener("hashchange", sync);
   }
 
+  // Las figuras no traen texto alternativo: su pie las describe, así que se remite a él.
+  doc.querySelectorAll("main.content figure img:not([alt])").forEach(function (img) {
+    var cap = img.closest("figure").querySelector("figcaption");
+    var n = cap && /^\s*(Fig\.\s*\d+)/.exec(cap.textContent);
+    img.alt = n ? n[1] + ", described in its caption" : "Figure, described in its caption";
+  });
+
   if (!reduce && "IntersectionObserver" in window) {
     var io = new IntersectionObserver(
       function (entries) {
@@ -441,11 +448,11 @@
           }
         });
       },
-      { rootMargin: "0px 0px -6% 0px" }
+      { rootMargin: "0px 0px 12% 0px" }
     );
     doc.querySelectorAll(".dd-entry, main.content figure, main.content .quarto-figure").forEach(function (el, i) {
       el.classList.add("dd-reveal");
-      if (el.classList.contains("dd-entry")) el.style.transitionDelay = (i % 6) * 60 + "ms";
+      if (el.classList.contains("dd-entry")) el.style.transitionDelay = (i % 4) * 40 + "ms";
       io.observe(el);
     });
   }
